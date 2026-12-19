@@ -83,35 +83,36 @@ def backfill_notifications(db) -> int:
 
 
 def backfill_project_members(db) -> int:
-    """Make every existing account a member of every existing project.
+    """One-time round-13 migration: make every existing account a
+    member of every existing project, so nobody is locked out by the
+    permissions upgrade.
 
-    Round-13 migration: permissions start open for everyone who
-    already has an account, so nobody is locked out by the upgrade.
-    Idempotent — only missing (project_id, account_id) pairs are
-    inserted, so it is safe to run on every startup. Accounts
-    registered *after* this runs start with no memberships and must
-    be added to a project by a member.
+    Runs ONLY while the project_members table is empty (same guard as
+    backfill_notifications). It must never run again afterwards:
+    re-running on every startup would silently grant every account
+    registered since the last restart membership in all projects,
+    defeating the permission model. Accounts registered after the
+    migration start with no memberships and must be added to a
+    project by a member.
     """
     from app.models import Account, Project, ProjectMember
 
+    if db.query(ProjectMember).first() is not None:
+        return 0
     accounts = db.query(Account).all()
     projects = db.query(Project).all()
-    existing = {
-        (m.project_id, m.account_id) for m in db.query(ProjectMember).all()
-    }
     count = 0
     for p in projects:
         for a in accounts:
-            if (p.id, a.id) not in existing:
-                db.add(
-                    ProjectMember(
-                        project_id=p.id,
-                        account_id=a.id,
-                        role="member",
-                        created_at=datetime.utcnow(),
-                    )
+            db.add(
+                ProjectMember(
+                    project_id=p.id,
+                    account_id=a.id,
+                    role="member",
+                    created_at=datetime.utcnow(),
                 )
-                count += 1
+            )
+            count += 1
     if count:
         db.commit()
     return count
