@@ -48,23 +48,19 @@ npm run dev
 
 ## 注册与登录
 
-前端未登录时显示登录页（可切换到注册页）。注册/登录成功后进入看板，JWT 保存在浏览器 localStorage，写操作优先使用 JWT 鉴权。
+前端未登录时显示登录页。注册默认关闭（后端环境变量 `ALLOW_REGISTER=true` 时才开放，登录页据 `GET /api/auth/config` 决定是否显示注册入口）；登录成功后进入看板，JWT 保存在浏览器 localStorage，所有请求（含读取）都带 JWT 鉴权。
 
-演示账号（首次启动后端时自动创建）：
-
-- 邮箱：`demo@zy-board.local`
-- 密码：`demo1234`
-
-> 演示账号仅用于体验；注册自己的账号后即可正常使用。登录后点侧边栏「设置」会打开 Notion 风格的设置弹窗，可在其中修改显示名称与密码。
+演示账号（首次启动后端、账号表为空时自动创建）：邮箱 `demo@zy-board.local`；密码取环境变量 `DEMO_PASSWORD`，未设置则随机生成并打印到后端启动日志一行（请保存并尽快在设置里修改）。已有数据库不会重新创建演示账号。登录后点侧边栏「设置」会打开 Notion 风格的设置弹窗，可在其中修改显示名称与密码。
 
 ## API 摘要
 
-写操作（POST / PATCH / DELETE）需要在请求头携带 `X-API-Key: <API_KEY>` **或**登录后的 `Authorization: Bearer <JWT>`；GET 请求公开，无需鉴权。用户同步接口（`POST /api/users/sync`）只接受 `X-API-Key`。
+所有 `/api/*` 请求（含 GET 读取）都带请求头 `X-API-Key: <API_KEY>`**或**登录后的 `Authorization: Bearer <JWT>`，无凭证或凭证无效返回 401；仅 `GET /health`、`POST /api/auth/login`、`GET /api/auth/config` 公开。用户同步接口（`POST /api/users/sync`）与删除账号接口（`DELETE /api/accounts/{id}`）只接受 `X-API-Key`。注册默认关闭，环境变量 `ALLOW_REGISTER=true` 时才开放。
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | GET | `/health` | 健康检查，无需鉴权 |
-| POST | `/api/auth/register` | 注册账号，返回 token + 用户 |
+| GET | `/api/auth/config` | 登录页配置（公开）：`{"allow_register": bool}` |
+| POST | `/api/auth/register` | 注册账号（默认关闭，`ALLOW_REGISTER=true` 时可用），返回 token + 用户 |
 | POST | `/api/auth/login` | 登录，返回 token + 用户 |
 | GET | `/api/auth/me` | 当前登录用户（Bearer JWT） |
 | PATCH | `/api/auth/me` | 修改显示名称（Bearer JWT） |
@@ -81,7 +77,8 @@ npm run dev
 | GET | `/api/tickets/{id}/comments` | 工单评论列表 |
 | POST | `/api/tickets/{id}/comments` | 添加评论（见下：评论身份规则） |
 | POST | `/api/uploads` | 上传一张图片（multipart，见下） |
-| GET | `/uploads/{文件名}` | 取回上传的图片 |
+| GET | `/uploads/{文件名}` | 取回上传的图片（公开：uuid 文件名不可枚举，`<img>` 标签带不了鉴权头，属有意取舍） |
+| DELETE | `/api/accounts/{id}` | 删除登录账号及其全部成员资格（仅 `X-API-Key`；唯一成员时 400） |
 | GET | `/api/tickets/{id}/token-stats` | 工单 Token 消耗统计 |
 | GET | `/openapi.json` | OpenAPI 规范 |
 

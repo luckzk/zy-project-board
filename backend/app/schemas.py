@@ -76,6 +76,12 @@ class AuthOut(BaseModel):
     user: AuthUserOut
 
 
+class AuthConfigOut(BaseModel):
+    """Public login-page config: whether self-registration is open."""
+
+    allow_register: bool
+
+
 class UpdateMe(BaseModel):
     name: str
 

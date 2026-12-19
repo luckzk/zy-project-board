@@ -24,13 +24,25 @@ empty.
 
 ## Authentication
 
-- **GET endpoints are public** — no key needed.
-- **Writes require an API key**: `POST`, `PATCH`, `DELETE`, and comment
-  `POST` must send header `X-API-Key` matching the `API_KEY`
-  environment variable.
+- **Every `/api/*` endpoint requires auth — reads included** (round
+  16): send header `X-API-Key` matching the `API_KEY` environment
+  variable, or a JWT from `POST /api/auth/login` as
+  `Authorization: Bearer <token>`. Missing or invalid credential →
+  `401`.
+- Public exceptions: `GET /health`, `POST /api/auth/login`,
+  `GET /api/auth/config` (returns `{"allow_register": bool}` for the
+  login page). Uploaded images under `/uploads/<uuid>.<ext>` also stay
+  public — uuid filenames are not enumerable and `<img>` tags cannot
+  send auth headers; that trade-off is deliberate.
+- Self-registration is closed unless `ALLOW_REGISTER=true` in the
+  environment (`POST /api/auth/register` answers 403 otherwise).
+- `POST /api/users/sync` and `DELETE /api/accounts/{id}` accept the
+  X-API-Key only (a JWT caller deleting an account gets 403).
 - Default key (dev only): `dev-api-key-change-me`. Set `API_KEY` to
   something else in production.
-- Wrong or missing key → `401 {"detail": "invalid api key"}`.
+- The demo account (`demo@zy-board.local`) is seeded only when the
+  accounts table is empty; its password comes from `DEMO_PASSWORD`,
+  or is randomly generated and printed once to the startup log.
 
 Example:
 
@@ -45,9 +57,13 @@ curl -X POST http://localhost:8001/api/tickets \
 
 | Method | Path | Description |
 | ------ | ---- | ----------- |
-| GET | `/health` | `{"status": "ok"}` |
+| GET | `/health` | `{"status": "ok"}` (public) |
+| GET | `/api/auth/config` | `{"allow_register": bool}` for the login page (public) |
+| POST | `/api/auth/register` | Register (403 unless `ALLOW_REGISTER=true`) |
+| POST | `/api/auth/login` | Login, returns token + user (public) |
 | GET | `/api/users` | Fixed list of 5 users |
 | GET | `/api/accounts` | Login accounts for the member picker: `id`, `name`, `email` only |
+| DELETE | `/api/accounts/{id}` | Delete an account and all its memberships (204); X-API-Key only (JWT → 403); refused with 400 when the account is a project's sole member |
 | GET | `/api/projects` | Projects from the DB (seeded with the 3 known ones), with `member_count` / `ticket_count`. A JWT caller sees only the projects they are a member of; an API-Key caller sees all |
 | POST | `/api/projects` | Create (201). The JWT creator automatically becomes a member; an API-Key caller creates a project with no members |
 | PATCH | `/api/projects/{id}` | Rename; JWT callers must be members (404 otherwise) |
@@ -70,7 +86,7 @@ curl -X POST http://localhost:8001/api/tickets \
 
 ## Project permissions
 
-Membership lives in `project_members` (`project_id`, `account_id`, `role` — only `member` for now). On startup, every existing account is made a member of every existing project, so the upgrade locks nobody out; accounts registered later start with no memberships and must be added by a member. Creating a project makes the JWT creator a member automatically.
+Membership lives in `project_members` (`project_id`, `account_id`, `role` — only `member` for now). The round-13 migration made every then-existing account a member of every then-existing project; it runs only while the members table is empty and never again (re-running would re-grant everyone everything). Accounts registered later start with no memberships and must be added by a member. Creating a project makes the JWT creator a member automatically.
 
 - **JWT callers (browser UI)** only see their member projects: the board, ticket lists, ticket detail, by-code lookup, comments, token-stats and notifications are all filtered server-side. Anything else answers **404** — the same as "does not exist", so a 404 never leaks whether a project or ticket exists. Creating a ticket requires membership of the target project; updating, deleting, commenting and uploading require membership of the ticket's project.
 - **X-API-Key callers (MCP / scripts)** are the trusted management path: no membership checks, everything visible, so existing MCP capability is unchanged.

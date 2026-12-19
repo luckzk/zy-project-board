@@ -5,12 +5,12 @@
 ## 方式一：REST API
 
 基地址（本地开发）：`http://localhost:8001`
-鉴权：写操作（POST / PATCH / DELETE）带请求头 `X-API-Key: <API_KEY>`（开发默认值 `dev-api-key-change-me`，见 `.env.example`）**或**登录后的 `Authorization: Bearer <JWT>`；GET 请求公开，无需鉴权。用户同步接口（`POST /api/users/sync`）只接受 `X-API-Key`。
+鉴权：所有 `/api/*` 请求（含 GET 读取）都带请求头 `X-API-Key: <API_KEY>`（开发默认值 `dev-api-key-change-me`，见 `.env.example`）**或**登录后的 `Authorization: Bearer <JWT>`，无凭证或凭证无效返回 401；仅 `GET /health`、`POST /api/auth/login`、`GET /api/auth/config` 公开。用户同步接口（`POST /api/users/sync`）与删除账号接口（`DELETE /api/accounts/{id}`）只接受 `X-API-Key`。注册默认关闭，环境变量 `ALLOW_REGISTER=true` 时才开放。
 
 ### 注册 / 登录
 
 ```bash
-# 注册
+# 注册（默认关闭，需后端环境变量 ALLOW_REGISTER=true；先 GET /api/auth/config 确认）
 curl -X POST http://localhost:8001/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{"name": "张三", "email": "zhangsan@example.com", "password": "123456"}'
@@ -18,7 +18,7 @@ curl -X POST http://localhost:8001/api/auth/register \
 # 登录（返回 token + 用户）
 curl -X POST http://localhost:8001/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email": "demo@zy-board.local", "password": "demo1234"}'
+  -d '{"email": "demo@zy-board.local", "password": "<演示密码>"}'
 
 # 当前用户 / 改名 / 改密码（Bearer JWT）
 curl http://localhost:8001/api/auth/me -H "Authorization: Bearer <JWT>"
@@ -27,18 +27,18 @@ curl -X PATCH http://localhost:8001/api/auth/me \
   -d '{"name": "新名字"}'
 ```
 
-演示账号：`demo@zy-board.local` / `demo1234`。
+演示账号：`demo@zy-board.local`；密码取后端环境变量 `DEMO_PASSWORD`，未设置则首次启动时随机生成并打印到后端日志一行。
 
 ### 列出工单
 
 ```bash
-curl "http://localhost:8001/api/tickets?project=p-boardui"
+curl "http://localhost:8001/api/tickets?project=p-boardui" -H "X-API-Key: <API_KEY>"
 ```
 
 ### 搜索工单
 
 ```bash
-curl "http://localhost:8001/api/tickets?q=登录"
+curl "http://localhost:8001/api/tickets?q=登录" -H "X-API-Key: <API_KEY>"
 ```
 
 ### 创建工单

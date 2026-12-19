@@ -13,7 +13,7 @@
    - status 只用：`backlog` / `todo` / `in_progress` / `review` / `done`
    - priority 只用：`low` / `medium` / `high` / `urgent`
 4. **绝不自造项目**：只用 `GET /api/projects` 返回的真实 `project_id`。
-5. 写操作（POST / PATCH / DELETE）带请求头 `X-API-Key: <API_KEY>` **或**登录后的 `Authorization: Bearer <JWT>`；GET 请求公开，无需鉴权。用户同步接口（`POST /api/users/sync`）只接受 `X-API-Key`。
+5. 所有 `/api/*` 请求（含 GET 读取）都带请求头 `X-API-Key: <API_KEY>`**或**登录后的 `Authorization: Bearer <JWT>`，无凭证或凭证无效返回 401；仅 `GET /health`、`POST /api/auth/login`、`GET /api/auth/config` 公开。用户同步接口（`POST /api/users/sync`）与删除账号接口（`DELETE /api/accounts/{id}`）只接受 `X-API-Key`。注册默认关闭，环境变量 `ALLOW_REGISTER=true` 时才开放。
 
 ## 前端规则
 

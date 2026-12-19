@@ -1,9 +1,14 @@
 """zy-project-board backend — FastAPI + SQLAlchemy + SQLite.
 
 Run:  uvicorn app.main:app --port 8001
-Auth:  writes require header ``X-API-Key`` matching env ``API_KEY``
-       (default ``dev-api-key-change-me``) OR a JWT from /api/auth/login
-       as ``Authorization: Bearer <token>``; GETs are public.
+Auth:  every ``/api/*`` endpoint requires header ``X-API-Key`` matching
+       env ``API_KEY`` (default ``dev-api-key-change-me``) OR a JWT from
+       /api/auth/login as ``Authorization: Bearer <token>`` — reads
+       included (round 16). The only public endpoints are ``GET /health``,
+       ``POST /api/auth/login`` and ``GET /api/auth/config``; uploaded
+       images under ``/uploads`` also stay public (uuid filenames, and
+       ``<img>`` tags cannot send auth headers). Self-registration is
+       closed unless env ``ALLOW_REGISTER=true``.
        JWT secret comes from env ``SECRET_KEY`` (dev fallback only).
        Project permissions (round 13): a JWT caller only sees the
        projects they are a member of (and their tickets, comments and
@@ -45,6 +50,7 @@ from app.models import (
 )
 from app.schemas import (
     AccountOut,
+    AuthConfigOut,
     AuthLogin,
     AuthOut,
     AuthRegister,
@@ -84,6 +90,12 @@ from app.seed import (
 
 API_KEY = os.environ.get("API_KEY", "dev-api-key-change-me")
 SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-change-me")
+# Self-registration is closed by default (round 16): the board is a
+# personal/small-team tool on a public address, so new accounts are
+# created by the operator (temporarily ALLOW_REGISTER=true, or via
+# the API). The login page asks GET /api/auth/config whether to show
+# the register entry at all.
+ALLOW_REGISTER = os.environ.get("ALLOW_REGISTER", "").strip().lower() == "true"
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_DAYS = 7
 
@@ -139,8 +151,10 @@ async def lifespan(app: FastAPI):
         backfill_notifications(db)
         seed_directory_users(db)
         seed_demo_account(db)
-        # Last: every existing account joins every existing project, so
-        # the permission upgrade locks nobody out. Idempotent.
+        # Last: one-time round-13 migration — every existing account
+        # joins every existing project, so the permission upgrade
+        # locks nobody out. No-op once the members table is non-empty
+        # (re-running it would re-grant everyone everything).
         backfill_project_members(db)
     finally:
         db.close()
@@ -158,7 +172,9 @@ app.add_middleware(
 )
 
 # Serve uploaded images at /uploads/<uuid>.<ext> (files live in
-# UPLOAD_DIR, inside the persistent volume — see above).
+# UPLOAD_DIR, inside the persistent volume — see above). Deliberately
+# public even after round 16 closed the API reads: filenames are
+# uuids (not enumerable) and <img> tags cannot send auth headers.
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
 
@@ -258,9 +274,11 @@ def _jwt_account_or_none(
 #   are visible; everything else answers 404 — the same response as
 #   "does not exist", so a 404 never leaks whether the project or
 #   ticket exists.
-# - ``anon``: no credential at all. Public GETs behave exactly as
-#   before (unfiltered); writes are already rejected by
-#   require_write_auth.
+# - ``anon``: no (or no valid) credential. Since round 16 every
+#   ``/api/*`` endpoint rejects anon callers with 401 — reads via
+#   get_read_auth, writes via require_write_auth. The only public
+#   endpoints are /health, POST /api/auth/login and
+#   GET /api/auth/config.
 
 def _auth_context(
     authorization: str | None,
@@ -273,6 +291,23 @@ def _auth_context(
     if account is not None:
         return ("jwt", account)
     return ("anon", None)
+
+
+def get_read_auth(
+    authorization: str | None = Header(default=None),
+    x_api_key: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+) -> tuple[str, Account | None]:
+    """Auth context for GET endpoints (round 16: reads need auth too).
+
+    Accepts the X-API-Key (MCP / scripts, unfiltered) or a Bearer JWT
+    (browser UI, member-filtered). No credential — or an invalid one —
+    answers 401.
+    """
+    auth = _auth_context(authorization, x_api_key, db)
+    if auth[0] == "anon":
+        raise HTTPException(status_code=401, detail="authentication required")
+    return auth
 
 
 def _member_project_ids(db: Session, account: Account) -> set[str]:
@@ -303,8 +338,8 @@ def _require_project_visible(
 ) -> None:
     """404 unless the caller may see this project.
 
-    JWT callers must be members; API-Key and anonymous callers are
-    not restricted. A missing project answers the same 404.
+    JWT callers must be members; API-Key callers are not restricted.
+    A missing project answers the same 404.
     """
     kind, account = auth
     if kind == "jwt" and account is not None and not _is_member(db, account, project_id):
@@ -317,7 +352,7 @@ def _require_ticket_access(
     ticket: Ticket,
 ) -> None:
     """404 unless the caller may see this ticket (membership of the
-    ticket's project for JWT callers; unrestricted otherwise)."""
+    ticket's project for JWT callers; unrestricted for API-Key)."""
     kind, account = auth
     if kind == "jwt" and account is not None and not _is_member(db, account, ticket.project_id):
         raise HTTPException(status_code=404, detail="ticket not found")
@@ -462,8 +497,20 @@ def health():
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
+@app.get("/api/auth/config", response_model=AuthConfigOut)
+def auth_config():
+    """Public login-page config (no auth): whether self-registration
+    is open. The login page hides its register entry when false."""
+    return AuthConfigOut(allow_register=ALLOW_REGISTER)
+
+
 @app.post("/api/auth/register", response_model=AuthOut, status_code=201)
 def register(payload: AuthRegister, db: Session = Depends(get_db)):
+    if not ALLOW_REGISTER:
+        raise HTTPException(
+            status_code=403,
+            detail="注册已关闭，请联系管理员创建账号",
+        )
     name = (payload.name or "").strip()
     email = (payload.email or "").strip().lower()
     if not name:
@@ -537,6 +584,7 @@ def list_users(
     db: Session = Depends(get_db),
     source: str | None = Query(default=None),
     active: bool | None = Query(default=None),
+    _auth=Depends(get_read_auth),
 ):
     query = db.query(DirectoryUser).order_by(DirectoryUser.sort_order, DirectoryUser.id)
     if source:
@@ -547,7 +595,11 @@ def list_users(
 
 
 @app.get("/api/users/{user_id}", response_model=UserOut)
-def get_user(user_id: str, db: Session = Depends(get_db)):
+def get_user(
+    user_id: str,
+    db: Session = Depends(get_db),
+    _auth=Depends(get_read_auth),
+):
     u = db.query(DirectoryUser).filter(DirectoryUser.id == user_id).first()
     if u is None:
         raise HTTPException(status_code=404, detail="user not found")
@@ -669,15 +721,14 @@ def sync_users(
 @app.get("/api/projects", response_model=list[ProjectOut])
 def list_projects(
     db: Session = Depends(get_db),
-    authorization: str | None = Header(default=None),
-    x_api_key: str | None = Header(default=None),
+    auth: tuple[str, Account | None] = Depends(get_read_auth),
 ):
     """Projects, with member and ticket counts.
 
     A logged-in (JWT) caller sees only the projects they are a member
-    of; API-Key and anonymous callers see all of them.
+    of; an API-Key caller sees all of them.
     """
-    kind, account = _auth_context(authorization, x_api_key, db)
+    kind, account = auth
     query = db.query(Project).order_by(Project.name, Project.id)
     if kind == "jwt" and account is not None:
         query = query.filter(Project.id.in_(_member_project_ids(db, account)))
@@ -777,12 +828,10 @@ def delete_project(
 def list_project_members(
     project_id: str,
     db: Session = Depends(get_db),
-    authorization: str | None = Header(default=None),
-    x_api_key: str | None = Header(default=None),
+    auth: tuple[str, Account | None] = Depends(get_read_auth),
 ):
     """Members of a project. JWT callers must be members (404
     otherwise); the project itself answers 404 when it does not exist."""
-    auth = _auth_context(authorization, x_api_key, db)
     project = db.query(Project).filter(Project.id == project_id).first()
     if project is None:
         raise HTTPException(status_code=404, detail="project not found")
@@ -874,12 +923,63 @@ def remove_project_member(
 
 
 @app.get("/api/accounts", response_model=list[AccountOut])
-def list_accounts(db: Session = Depends(get_db)):
+def list_accounts(
+    db: Session = Depends(get_db),
+    _auth=Depends(get_read_auth),
+):
     """Login accounts, for the member picker: id, name and email only."""
     return [
         AccountOut(id=a.id, name=a.name, email=a.email)
         for a in db.query(Account).order_by(Account.name, Account.id).all()
     ]
+
+
+@app.delete("/api/accounts/{account_id}", status_code=204)
+def delete_account(
+    account_id: int,
+    db: Session = Depends(get_db),
+    authorization: str | None = Header(default=None),
+    x_api_key: str | None = Header(default=None),
+):
+    """Delete a login account and all its project memberships.
+
+    Operator-only: X-API-Key required. A logged-in (JWT) caller gets
+    403 — account removal is not something members do to each other
+    from the UI; no credential at all gets 401. Refuses with 400 when
+    the account is the sole member of some project, so a project is
+    never left ownerless (add another member first, or delete the
+    project).
+    """
+    if x_api_key != API_KEY:
+        if _jwt_account_or_none(authorization, db) is not None:
+            raise HTTPException(
+                status_code=403, detail="only the API key can delete accounts"
+            )
+        raise HTTPException(status_code=401, detail="invalid api key")
+    account = db.query(Account).filter(Account.id == account_id).first()
+    if account is None:
+        raise HTTPException(status_code=404, detail="account not found")
+    memberships = (
+        db.query(ProjectMember).filter(ProjectMember.account_id == account_id).all()
+    )
+    for m in memberships:
+        remaining = (
+            db.query(ProjectMember)
+            .filter(ProjectMember.project_id == m.project_id)
+            .count()
+        )
+        if remaining <= 1:
+            project = db.query(Project).filter(Project.id == m.project_id).first()
+            name = project.name if project is not None else m.project_id
+            raise HTTPException(
+                status_code=400,
+                detail=f"账号是项目「{name}」的唯一成员，无法删除",
+            )
+    for m in memberships:
+        db.delete(m)
+    db.delete(account)
+    db.commit()
+    return Response(status_code=204)
 
 
 def _list_tickets(
@@ -916,13 +1016,9 @@ def list_tickets(
     priority: str | None = Query(default=None),
     project: str | None = Query(default=None),
     q: str | None = Query(default=None),
-    authorization: str | None = Header(default=None),
-    x_api_key: str | None = Header(default=None),
+    auth: tuple[str, Account | None] = Depends(get_read_auth),
 ):
-    return _list_tickets(
-        db, status, priority, project, q,
-        _auth_context(authorization, x_api_key, db),
-    )
+    return _list_tickets(db, status, priority, project, q, auth)
 
 
 @app.get("/api/t", response_model=list[TicketOut])
@@ -932,22 +1028,17 @@ def list_tickets_short(
     priority: str | None = Query(default=None),
     project: str | None = Query(default=None),
     q: str | None = Query(default=None),
-    authorization: str | None = Header(default=None),
-    x_api_key: str | None = Header(default=None),
+    auth: tuple[str, Account | None] = Depends(get_read_auth),
 ):
-    return _list_tickets(
-        db, status, priority, project, q,
-        _auth_context(authorization, x_api_key, db),
-    )
+    return _list_tickets(db, status, priority, project, q, auth)
 
 
 @app.get("/api/board", response_model=BoardOut)
 def get_board(
     db: Session = Depends(get_db),
-    authorization: str | None = Header(default=None),
-    x_api_key: str | None = Header(default=None),
+    auth: tuple[str, Account | None] = Depends(get_read_auth),
 ):
-    kind, account = _auth_context(authorization, x_api_key, db)
+    kind, account = auth
     member_ids = (
         _member_project_ids(db, account)
         if kind == "jwt" and account is not None
@@ -976,11 +1067,10 @@ def get_board(
 def get_ticket(
     ticket_id: int,
     db: Session = Depends(get_db),
-    authorization: str | None = Header(default=None),
-    x_api_key: str | None = Header(default=None),
+    auth: tuple[str, Account | None] = Depends(get_read_auth),
 ):
     t = get_ticket_or_404(db, ticket_id)
-    _require_ticket_access(db, _auth_context(authorization, x_api_key, db), t)
+    _require_ticket_access(db, auth, t)
     return ticket_out(t)
 
 
@@ -988,8 +1078,7 @@ def get_ticket(
 def get_ticket_by_code(
     code: str,
     db: Session = Depends(get_db),
-    authorization: str | None = Header(default=None),
-    x_api_key: str | None = Header(default=None),
+    auth: tuple[str, Account | None] = Depends(get_read_auth),
 ):
     """One ticket by its public code (e.g. FE-87), for deep links.
 
@@ -1001,7 +1090,7 @@ def get_ticket_by_code(
     t = db.query(Ticket).filter(Ticket.code == code).first()
     if t is None:
         raise HTTPException(status_code=404, detail="ticket not found")
-    _require_ticket_access(db, _auth_context(authorization, x_api_key, db), t)
+    _require_ticket_access(db, auth, t)
     return ticket_out(t)
 
 
@@ -1221,11 +1310,10 @@ async def upload_image(
 def list_comments(
     ticket_id: int,
     db: Session = Depends(get_db),
-    authorization: str | None = Header(default=None),
-    x_api_key: str | None = Header(default=None),
+    auth: tuple[str, Account | None] = Depends(get_read_auth),
 ):
     ticket = get_ticket_or_404(db, ticket_id)
-    _require_ticket_access(db, _auth_context(authorization, x_api_key, db), ticket)
+    _require_ticket_access(db, auth, ticket)
     comments = (
         db.query(Comment)
         .filter(Comment.ticket_id == ticket_id)
@@ -1306,11 +1394,10 @@ def create_comment(
 def token_stats(
     ticket_id: int,
     db: Session = Depends(get_db),
-    authorization: str | None = Header(default=None),
-    x_api_key: str | None = Header(default=None),
+    auth: tuple[str, Account | None] = Depends(get_read_auth),
 ):
     ticket = get_ticket_or_404(db, ticket_id)
-    _require_ticket_access(db, _auth_context(authorization, x_api_key, db), ticket)
+    _require_ticket_access(db, auth, ticket)
     # Same rising shape for every ticket, scaled deterministically by id.
     # Ticket 1 reproduces the reference curve exactly (total 12,100,000).
     factor = 1.0 + (ticket_id - 1) * 0.05
@@ -1330,8 +1417,8 @@ def token_stats(
 # Rows are written by the ticket/comment/sync endpoints in the same
 # transaction as the change they describe (see _add_notification), and
 # backfilled once from real history on first startup. Nothing here is
-# demo data. Reads are public, like the rest of the GETs; marking read
-# is a write, so it takes the X-API-Key or a Bearer JWT.
+# demo data. Reads need auth like every other /api endpoint (round
+# 16); marking read is a write. Both take the X-API-Key or a JWT.
 
 NOTIF_TYPES = ["ticket", "mention", "system"]
 
@@ -1341,7 +1428,7 @@ def _visible_notifications_query(
 ):
     """Notifications a caller may see.
 
-    API-Key and anonymous callers see everything. A JWT caller sees
+    An API-Key caller sees everything. A JWT caller sees
     system notifications (no ticket) plus notifications whose ticket
     sits in one of their member projects — nothing else.
     """
@@ -1371,14 +1458,13 @@ def list_notifications(
     unread_only: bool = Query(default=False),
     type: str | None = Query(default=None),
     limit: int = Query(default=20, ge=1, le=100),
-    authorization: str | None = Header(default=None),
-    x_api_key: str | None = Header(default=None),
+    auth: tuple[str, Account | None] = Depends(get_read_auth),
 ):
     if type is not None and type not in NOTIF_TYPES:
         raise HTTPException(status_code=422, detail=f"invalid type: {type}")
-    query = _visible_notifications_query(
-        db, _auth_context(authorization, x_api_key, db)
-    ).order_by(Notification.created_at.desc(), Notification.id.desc())
+    query = _visible_notifications_query(db, auth).order_by(
+        Notification.created_at.desc(), Notification.id.desc()
+    )
     if unread_only:
         query = query.filter(Notification.is_read.is_(False))
     if type:
@@ -1389,11 +1475,10 @@ def list_notifications(
 @app.get("/api/notifications/unread-count", response_model=UnreadCountOut)
 def notifications_unread_count(
     db: Session = Depends(get_db),
-    authorization: str | None = Header(default=None),
-    x_api_key: str | None = Header(default=None),
+    auth: tuple[str, Account | None] = Depends(get_read_auth),
 ):
     count = (
-        _visible_notifications_query(db, _auth_context(authorization, x_api_key, db))
+        _visible_notifications_query(db, auth)
         .filter(Notification.is_read.is_(False))
         .count()
     )

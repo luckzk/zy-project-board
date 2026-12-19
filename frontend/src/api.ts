@@ -24,8 +24,6 @@ const rawBase = import.meta.env.VITE_API_URL as string | undefined
 export const API_BASE =
   rawBase === undefined ? 'http://localhost:8001' : rawBase.replace(/\/$/, '')
 
-const API_KEY = (import.meta.env.VITE_API_KEY as string | undefined) || 'dev-api-key-change-me'
-
 const TOKEN_KEY = 'zy-board-token'
 
 export function getToken(): string | null {
@@ -77,15 +75,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T
 }
 
-function writeHeaders(): Record<string, string> {
-  // Prefer the logged-in JWT when present; fall back to the build-time
-  // API key (used by MCP / scripts, and when nobody is logged in).
-  if (getToken()) return {}
-  return { 'X-API-Key': API_KEY }
-}
-
 export const api = {
   // ---- auth ----
+  // Public (no auth): tells the login page whether self-registration
+  // is open. Registration is closed by default since round 16.
+  authConfig: () => request<{ allow_register: boolean }>('/api/auth/config'),
   register: (name: string, email: string, password: string) =>
     request<AuthResponse>('/api/auth/register', {
       method: 'POST',
@@ -115,32 +109,27 @@ export const api = {
   createProject: (name: string) =>
     request<Project>('/api/projects', {
       method: 'POST',
-      headers: writeHeaders(),
       body: JSON.stringify({ name }),
     }),
   renameProject: (id: string, name: string) =>
     request<Project>(`/api/projects/${encodeURIComponent(id)}`, {
       method: 'PATCH',
-      headers: writeHeaders(),
       body: JSON.stringify({ name }),
     }),
   deleteProject: (id: string) =>
     request<void>(`/api/projects/${encodeURIComponent(id)}`, {
       method: 'DELETE',
-      headers: writeHeaders(),
     }),
   getProjectMembers: (id: string) =>
     request<ProjectMember[]>(`/api/projects/${encodeURIComponent(id)}/members`),
   addProjectMember: (id: string, account_id: number) =>
     request<ProjectMember>(`/api/projects/${encodeURIComponent(id)}/members`, {
       method: 'POST',
-      headers: writeHeaders(),
       body: JSON.stringify({ account_id }),
     }),
   removeProjectMember: (id: string, account_id: number) =>
     request<void>(`/api/projects/${encodeURIComponent(id)}/members/${account_id}`, {
       method: 'DELETE',
-      headers: writeHeaders(),
     }),
   getBoard: () => request<{ columns: BoardColumn[] }>('/api/board'),
   getTicket: (id: number) => request<Ticket>(`/api/tickets/${id}`),
@@ -151,22 +140,19 @@ export const api = {
   createTicket: (input: CreateTicketInput) =>
     request<Ticket>('/api/tickets', {
       method: 'POST',
-      headers: writeHeaders(),
       body: JSON.stringify(input),
     }),
   updateTicket: (id: number, input: UpdateTicketInput) =>
     request<Ticket>(`/api/tickets/${id}`, {
       method: 'PATCH',
-      headers: writeHeaders(),
       body: JSON.stringify(input),
     }),
   deleteTicket: (id: number) =>
-    request<void>(`/api/tickets/${id}`, { method: 'DELETE', headers: writeHeaders() }),
+    request<void>(`/api/tickets/${id}`, { method: 'DELETE' }),
   getComments: (id: number) => request<Comment[]>(`/api/tickets/${id}/comments`),
   addComment: (id: number, body: string, author_id?: string) =>
     request<Comment>(`/api/tickets/${id}/comments`, {
       method: 'POST',
-      headers: writeHeaders(),
       // author_id is only honoured on the API-Key path; with a Bearer JWT
       // the backend forces the author to the logged-in account.
       body: JSON.stringify(author_id ? { author_id, body } : { body }),
@@ -185,12 +171,10 @@ export const api = {
   markNotificationRead: (id: number) =>
     request<NotificationItem>(`/api/notifications/${id}/read`, {
       method: 'POST',
-      headers: writeHeaders(),
     }),
   markAllNotificationsRead: () =>
     request<{ ok: boolean; marked: number }>('/api/notifications/read-all', {
       method: 'POST',
-      headers: writeHeaders(),
     }),
   /** Upload one image; returns the public /uploads/<name> path.
    * `context` scopes the upload to a ticket or project so the backend
@@ -208,7 +192,7 @@ export const api = {
     const res = await fetch(`${API_BASE}/api/uploads`, {
       method: 'POST',
       // Multipart: let the browser set Content-Type (with boundary).
-      headers: token ? { Authorization: `Bearer ${token}` } : { 'X-API-Key': API_KEY },
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
       body: form,
     })
     if (!res.ok) {

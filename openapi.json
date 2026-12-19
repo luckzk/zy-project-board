@@ -21,6 +21,25 @@
         }
       }
     },
+    "/api/auth/config": {
+      "get": {
+        "summary": "Auth Config",
+        "description": "Public login-page config (no auth): whether self-registration\nis open. The login page hides its register entry when false.",
+        "operationId": "auth_config_api_auth_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthConfigOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/register": {
       "post": {
         "summary": "Register",
@@ -287,6 +306,38 @@
               ],
               "title": "Active"
             }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
           }
         ],
         "responses": {
@@ -329,6 +380,38 @@
             "schema": {
               "type": "string",
               "title": "User Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
             }
           }
         ],
@@ -479,7 +562,7 @@
     "/api/projects": {
       "get": {
         "summary": "List Projects",
-        "description": "Projects, with member and ticket counts.\n\nA logged-in (JWT) caller sees only the projects they are a member\nof; API-Key and anonymous callers see all of them.",
+        "description": "Projects, with member and ticket counts.\n\nA logged-in (JWT) caller sees only the projects they are a member\nof; an API-Key caller sees all of them.",
         "operationId": "list_projects_api_projects_get",
         "parameters": [
           {
@@ -993,17 +1076,126 @@
         "summary": "List Accounts",
         "description": "Login accounts, for the member picker: id, name and email only.",
         "operationId": "list_accounts_api_accounts_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/AccountOut"
                   },
-                  "type": "array",
                   "title": "Response List Accounts Api Accounts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/accounts/{account_id}": {
+      "delete": {
+        "summary": "Delete Account",
+        "description": "Delete a login account and all its project memberships.\n\nOperator-only: X-API-Key required. A logged-in (JWT) caller gets\n403 — account removal is not something members do to each other\nfrom the UI; no credential at all gets 401. Refuses with 400 when\nthe account is the sole member of some project, so a project is\nnever left ownerless (add another member first, or delete the\nproject).",
+        "operationId": "delete_account_api_accounts__account_id__delete",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Account Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2310,6 +2502,20 @@
         ],
         "title": "AccountOut",
         "description": "A login account, as listed for the member picker: only the\nthree fields the UI needs, no password hash, no timestamps."
+      },
+      "AuthConfigOut": {
+        "properties": {
+          "allow_register": {
+            "type": "boolean",
+            "title": "Allow Register"
+          }
+        },
+        "type": "object",
+        "required": [
+          "allow_register"
+        ],
+        "title": "AuthConfigOut",
+        "description": "Public login-page config: whether self-registration is open."
       },
       "AuthLogin": {
         "properties": {

@@ -5,7 +5,8 @@ through the HTTP API — this server never touches the SQLite file.
 
 Config (environment variables):
     API_BASE_URL  Base URL of the backend, default http://localhost:8001
-    API_KEY       API key sent as X-API-Key on writes,
+    API_KEY       API key sent as X-API-Key on every request
+                  (reads need auth too since round 16),
                   default dev-api-key-change-me
 
 Run:
@@ -48,7 +49,9 @@ def _validate_enum(name: str, value, allowed):
 
 async def _api(method: str, path: str, params=None, payload=None) -> str:
     """Call the REST API; returns JSON text (data or structured error)."""
-    headers = {"X-API-Key": API_KEY} if method in ("POST", "PATCH", "DELETE") else {}
+    # X-API-Key on every request: since round 16 the GET endpoints
+    # reject anonymous callers too.
+    headers = {"X-API-Key": API_KEY}
     try:
         # trust_env=False: the backend is local; proxy env vars (HTTP_PROXY
         # etc.) must not be applied. httpx also crashes at client

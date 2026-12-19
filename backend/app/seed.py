@@ -45,10 +45,12 @@ USERS = [
 ]
 
 # Demo login account seeded on first start (see seed_demo_account).
+# No password here: it comes from env DEMO_PASSWORD, or is randomly
+# generated and printed to the startup log (round 16 — a hardcoded
+# public password on a public address is an open door).
 DEMO_ACCOUNT = {
     "name": "演示用户",
     "email": "demo@zy-board.local",
-    "password": "demo1234",
 }
 
 # Category labels from the original demo, keyed by ticket code.
@@ -231,24 +233,43 @@ def seed_directory_users(db: Session) -> None:
 
 
 def seed_demo_account(db: Session) -> None:
-    """Create the demo login account when the accounts table is empty."""
+    """Create the demo login account when the accounts table is empty.
+
+    Password: env DEMO_PASSWORD when set; otherwise a random one,
+    printed once to the startup log so the operator can log in and
+    change it. An existing database is never re-seeded, so this only
+    ever runs on a fresh install.
+    """
+    import os
+    import secrets
+
     import bcrypt
 
     from app.models import Account
 
     if db.query(Account).count() > 0:
         return
+    password = os.environ.get("DEMO_PASSWORD", "").strip()
+    generated = not password
+    if generated:
+        password = secrets.token_urlsafe(12)
     db.add(
         Account(
             name=DEMO_ACCOUNT["name"],
             email=DEMO_ACCOUNT["email"],
             password_hash=bcrypt.hashpw(
-                DEMO_ACCOUNT["password"].encode("utf-8"), bcrypt.gensalt()
+                password.encode("utf-8"), bcrypt.gensalt()
             ).decode("utf-8"),
             created_at=datetime.utcnow(),
         )
     )
     db.commit()
+    if generated:
+        print(
+            f"[zy-board] 初始演示账号 {DEMO_ACCOUNT['email']} "
+            f"随机生成密码（请保存并尽快修改）: {password}",
+            flush=True,
+        )
 
 
 def seed_if_empty(db: Session) -> None:

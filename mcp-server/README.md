@@ -53,7 +53,7 @@ Stdio only in v1 (no HTTP/SSE transport):
 | Variable | Default | Description |
 | --- | --- | --- |
 | `API_BASE_URL` | `http://localhost:8001` | Backend base URL |
-| `API_KEY` | `dev-api-key-change-me` | Sent as `X-API-Key` on writes (POST/PATCH/DELETE); GETs are public |
+| `API_KEY` | `dev-api-key-change-me` | Sent as `X-API-Key` on every request (reads need auth too) |
 
 ## Claude Code
 

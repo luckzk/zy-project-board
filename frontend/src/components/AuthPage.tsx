@@ -1,10 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api, setToken } from '../api'
 import type { AuthUser } from '../types'
 import Icon from './Icon'
-
-export const DEMO_EMAIL = 'demo@zy-board.local'
-export const DEMO_PASSWORD = 'demo1234'
 
 const inputCls =
   'w-full rounded-nav border border-line-soft bg-card px-3 py-2 text-sm text-ink outline-none placeholder:text-static-muted focus:border-accent'
@@ -27,11 +24,30 @@ export default function AuthPage({
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  // Self-registration is closed by default (round 16). Ask the
+  // backend whether it is open; until it answers — and if the
+  // request fails — treat it as closed and show no register entry.
+  const [allowRegister, setAllowRegister] = useState(false)
+  useEffect(() => {
+    let cancelled = false
+    api
+      .authConfig()
+      .then((cfg) => {
+        if (!cancelled) setAllowRegister(cfg.allow_register)
+      })
+      .catch(() => {
+        // keep closed; the login form itself still works
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  const view = allowRegister ? mode : 'login'
 
   async function submit(e?: React.FormEvent) {
     e?.preventDefault()
     setError(null)
-    if (mode === 'register' && !name.trim()) {
+    if (view === 'register' && !name.trim()) {
       setError('请输入姓名')
       return
     }
@@ -46,7 +62,7 @@ export default function AuthPage({
     setSaving(true)
     try {
       const res =
-        mode === 'login'
+        view === 'login'
           ? await api.login(email.trim(), password)
           : await api.register(name.trim(), email.trim(), password)
       setToken(res.token)
@@ -56,12 +72,6 @@ export default function AuthPage({
     } finally {
       setSaving(false)
     }
-  }
-
-  function fillDemo() {
-    setEmail(DEMO_EMAIL)
-    setPassword(DEMO_PASSWORD)
-    setError(null)
   }
 
   return (
@@ -83,14 +93,14 @@ export default function AuthPage({
             B
           </div>
           <h1 className="mt-4 text-xl font-bold text-ink">
-            {mode === 'login' ? '登录看板' : '注册账号'}
+            {view === 'login' ? '登录看板' : '注册账号'}
           </h1>
           <p className="mt-1 text-sm text-muted">
-            {mode === 'login' ? '欢迎回来，登录后继续使用你的项目看板。' : '创建一个账号，开始使用项目看板。'}
+            {view === 'login' ? '欢迎回来，登录后继续使用你的项目看板。' : '创建一个账号，开始使用项目看板。'}
           </p>
 
           <form onSubmit={(e) => void submit(e)} className="mt-6 space-y-4">
-            {mode === 'register' && (
+            {view === 'register' && (
               <div>
                 <label className="mb-1 block text-sm font-medium text-ink-2">
                   姓名
@@ -125,7 +135,7 @@ export default function AuthPage({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="至少 6 位"
-                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                autoComplete={view === 'login' ? 'current-password' : 'new-password'}
                 className={inputCls}
               />
             </div>
@@ -141,49 +151,41 @@ export default function AuthPage({
               disabled={saving}
               className="h-10 w-full rounded-btn btn-primary text-sm font-medium shadow-btn hover:brightness-95 disabled:opacity-50"
             >
-              {saving ? '请稍候…' : mode === 'login' ? '登 录' : '注 册'}
+              {saving ? '请稍候…' : view === 'login' ? '登 录' : '注 册'}
             </button>
           </form>
 
-          <div className="mt-4 text-center text-sm text-muted">
-            {mode === 'login' ? (
-              <>
-                还没有账号？
-                <button
-                  onClick={() => {
-                    onModeChange('register')
-                    setError(null)
-                  }}
-                  className="ml-1 font-medium text-accent hover:underline"
-                >
-                  去注册
-                </button>
-              </>
-            ) : (
-              <>
-                已有账号？
-                <button
-                  onClick={() => {
-                    onModeChange('login')
-                    setError(null)
-                  }}
-                  className="ml-1 font-medium text-accent hover:underline"
-                >
-                  去登录
-                </button>
-              </>
-            )}
-          </div>
-
-          <div className="mt-6 rounded-nav bg-inset px-3 py-2.5 text-xs leading-relaxed text-muted">
-            演示账号：{DEMO_EMAIL} / {DEMO_PASSWORD}
-            <button
-              onClick={fillDemo}
-              className="ml-2 font-medium text-accent hover:underline"
-            >
-              一键填入
-            </button>
-          </div>
+          {allowRegister && (
+            <div className="mt-4 text-center text-sm text-muted">
+              {view === 'login' ? (
+                <>
+                  还没有账号？
+                  <button
+                    onClick={() => {
+                      onModeChange('register')
+                      setError(null)
+                    }}
+                    className="ml-1 font-medium text-accent hover:underline"
+                  >
+                    去注册
+                  </button>
+                </>
+              ) : (
+                <>
+                  已有账号？
+                  <button
+                    onClick={() => {
+                      onModeChange('login')
+                      setError(null)
+                    }}
+                    className="ml-1 font-medium text-accent hover:underline"
+                  >
+                    去登录
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>
