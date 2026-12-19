@@ -11,6 +11,7 @@ import {
   useSensors,
   type CollisionDetection,
   type DragEndEvent,
+  type DragMoveEvent,
   type DragOverEvent,
   type DragStartEvent,
   type DroppableContainer,
@@ -61,6 +62,53 @@ export default function Board({
   onDragCancel?: () => void
 }) {
   const [activeTicket, setActiveTicket] = useState<Ticket | null>(null)
+
+  // Drag lift (reference behaviour): the overlay card scales up a
+  // touch, tilts with horizontal drag velocity and springs back to
+  // level, over a big soft shadow (.drag-lift). Driven by rAF writing
+  // directly to the overlay node so React does not re-render per frame.
+  const liftRef = useRef<HTMLDivElement | null>(null)
+  const liftState = useRef({ tilt: 0, scale: 1, velocity: 0, lastX: 0, lastT: 0, raf: 0, settling: false })
+
+  function runLift() {
+    const st = liftState.current
+    const step = () => {
+      st.velocity *= 0.9
+      const target = Math.max(-4, Math.min(4, st.velocity * 5))
+      st.tilt += (target - st.tilt) * 0.18
+      const targetScale = st.settling ? 1 : 1.03
+      st.scale += (targetScale - st.scale) * 0.2
+      if (liftRef.current) {
+        liftRef.current.style.transform = `rotate(${st.tilt.toFixed(2)}deg) scale(${st.scale.toFixed(3)})`
+      }
+      if (st.settling && Math.abs(st.tilt) < 0.05 && Math.abs(st.scale - 1) < 0.002) {
+        st.raf = 0
+        return
+      }
+      st.raf = requestAnimationFrame(step)
+    }
+    if (!st.raf) st.raf = requestAnimationFrame(step)
+  }
+
+  function startLift() {
+    const st = liftState.current
+    st.tilt = 0
+    st.scale = 1
+    st.velocity = 0
+    st.lastX = 0
+    st.lastT = performance.now()
+    st.settling = false
+    document.body.style.cursor = 'grabbing'
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) runLift()
+  }
+
+  function settleLift() {
+    const st = liftState.current
+    st.settling = true
+    st.velocity = 0
+    document.body.style.cursor = ''
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) runLift()
+  }
   // Original sensors: Pointer distance 5, Touch delay 180 / tolerance 8,
   // Keyboard (Space picks up / drops, Esc cancels, arrows move).
   const sensors = useSensors(
@@ -146,6 +194,17 @@ export default function Board({
   function handleDragStart(event: DragStartEvent) {
     const ticket = columns.flatMap((c) => c.tickets).find((t) => t.id === event.active.id)
     setActiveTicket(ticket ?? null)
+    startLift()
+  }
+
+  function handleDragMove(event: DragMoveEvent) {
+    const st = liftState.current
+    const now = performance.now()
+    const dt = Math.max(now - st.lastT, 1)
+    const vx = (event.delta.x - st.lastX) / dt
+    st.velocity = st.velocity * 0.6 + vx * 0.4
+    st.lastX = event.delta.x
+    st.lastT = now
   }
 
   function handleDragOver(event: DragOverEvent) {
@@ -160,6 +219,7 @@ export default function Board({
   }
 
   function handleDragEnd(event: DragEndEvent) {
+    settleLift()
     setActiveTicket(null)
     const target = resolveOver(event)
     if (!target) return
@@ -167,6 +227,7 @@ export default function Board({
   }
 
   function handleDragCancel() {
+    settleLift()
     setActiveTicket(null)
     onDragCancel?.()
   }
@@ -178,11 +239,12 @@ export default function Board({
       measuring={{ droppable: { strategy: MeasuringStrategy.BeforeDragging } }}
       autoScroll={{ acceleration: 5, threshold: { x: 0.12, y: 0.12 } }}
       onDragStart={handleDragStart}
+      onDragMove={handleDragMove}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
     >
-      <div className="flex h-full items-stretch gap-2 overflow-x-auto pb-2">
+      <div className="flex h-full items-stretch gap-(--tk-col-gap) overflow-x-auto pb-2">
         {columns.map((column, columnIndex) => (
           <Column
             key={column.status}
@@ -198,13 +260,17 @@ export default function Board({
           />
         ))}
       </div>
-      <DragOverlay>
+      <DragOverlay
+        dropAnimation={{ duration: 260, easing: 'cubic-bezier(0.25, 1.15, 0.35, 1)' }}
+      >
         {activeTicket ? (
-          // Original: the overlay does not rotate. (The original also
-          // blurs it 12px in dark mode, but backdrop-filter on the
-          // dragged card re-composites on every pointer move, so the
-          // blur is dropped for a solid dark surface instead.)
-          <div className="w-[261px] cursor-grabbing">
+          // Lifted card: velocity tilt + slight scale over a big soft
+          // shadow (see startLift). Width tracks the column inner width
+          // so it matches the slot in both themes' densities.
+          <div
+            ref={liftRef}
+            className="drag-lift w-[calc(273px_-_2*var(--tk-col-pad))] cursor-grabbing"
+          >
             <TicketCard ticket={activeTicket} users={users} projects={projects} onClick={() => {}} />
           </div>
         ) : null}

@@ -69,7 +69,7 @@ export default memo(function TicketCard({
           fights the sortable transform on the article; disabled while
           dragging so the slot does not float. */}
       <div
-        className={`rounded-card border border-line-card-2 bg-card p-3.5 shadow-card transition-[transform,box-shadow] duration-150 ease-out ${
+        className={`rounded-card border border-line-card-2 bg-card p-(--tk-card-pad) shadow-card transition-[transform,box-shadow] duration-150 ease-out ${
           isDragging ? '' : 'hover:-translate-y-[2px] hover:shadow-card-hover'
         }`}
       >

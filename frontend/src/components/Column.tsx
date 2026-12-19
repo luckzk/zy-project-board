@@ -151,7 +151,7 @@ export default function Column({
             scrollRef.current = el
           }}
           onScroll={onScroll}
-          className="flex flex-1 flex-col gap-1.5 overflow-y-auto px-1.5 pb-1"
+          className="flex flex-1 flex-col gap-(--tk-card-gap) overflow-y-auto px-(--tk-col-pad) pb-1"
         >
           <SortableContext
             items={[...column.tickets, ...exitingTickets].map((t) => t.id)}

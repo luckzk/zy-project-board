@@ -262,7 +262,16 @@
   --tk-shadow-ctl: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --tk-shadow-sidebar: 0 1px 0 0 rgba(0, 0, 0, 0.02), 0 1px 12px 0 rgba(0, 0, 0, 0.06),
     0 0 1px 0 rgba(0, 0, 0, 0.32);
-  --tk-shadow-drawer: -10px 0 34px rgba(0, 0, 0, 0.05), -10px 0 250px rgba(0, 0, 0, 0.25);
+  --tk-shadow-drawer: -10px 0 34px rgba(0, 0, 0, 0.05), -10px 0 250px rgba(0, 0, 0, 0.25);  --tk-nav-active-bg: linear-gradient(180deg, #2678ff, #1f6eff);
+  --tk-nav-active-ink: #ffffff;
+  --tk-nav-count-bg: rgba(255, 255, 255, 0.2);
+  --tk-nav-count-ink: #ffffff;
+  --tk-card-pad: 14px;
+  --tk-card-gap: 6px;
+  --tk-col-gap: 8px;
+  --tk-col-pad: 6px;
+  --tk-head-pt: 16px;
+  --tk-shadow-drag: 0 24px 48px -12px rgba(10, 10, 10, 0.28), 0 8px 16px -6px rgba(10, 10, 10, 0.18);
 }
 
 /* ---- boardui, dark ---- */
@@ -374,46 +383,55 @@
   --tk-shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.5);
   --tk-shadow-auth: none;
   --tk-shadow-sidebar: 0 1px 0 0 rgba(0, 0, 0, 0.02), 0 1px 12px 0 rgba(0, 0, 0, 0.06),
-    0 0 1px 0 rgba(255, 255, 255, 0.12);
+    0 0 1px 0 rgba(255, 255, 255, 0.12);  --tk-nav-active-bg: linear-gradient(180deg, #2678ff, #1f6eff);
+  --tk-nav-active-ink: #ffffff;
+  --tk-nav-count-bg: rgba(255, 255, 255, 0.2);
+  --tk-nav-count-ink: #ffffff;
+  --tk-card-pad: 14px;
+  --tk-card-gap: 6px;
+  --tk-col-gap: 8px;
+  --tk-col-pad: 6px;
+  --tk-head-pt: 16px;
+  --tk-shadow-drag: 0 24px 48px -12px rgba(0, 0, 0, 0.6), 0 8px 16px -6px rgba(0, 0, 0, 0.45);
 }
 
 /* ---- movexa, light ---- */
 [data-theme="movexa"] {
-  --tk-canvas: #f3f0ea;
+  --tk-canvas: #f1efed;
   --tk-surface: #ffffff;
   --tk-card: #ffffff;
   --tk-popover: #ffffff;
-  --tk-panel: #faf7f1;
-  --tk-inset: #f7f3ec;
-  --tk-hover-bg: #f1ece2;
-  --tk-hover-bg-2: #f1ece2;
-  --tk-field: #f1ece2;
-  --tk-team: #f5f0e6;
-  --tk-hover-strong: #ede6d8;
-  --tk-hover-strong-2: #ede6d8;
-  --tk-hover-strong-3: #ede6d8;
-  --tk-chip: #ede6d8;
-  --tk-chip-deep: #ede6d8;
-  --tk-chip-line: #ede6d8;
-  --tk-skeleton: #e9e2d4;
-  --tk-skeleton-2: #e9e2d4;
-  --tk-track: #e9e2d4;
-  --tk-track-2: #e9e2d4;
+  --tk-panel: #f8f6f4;
+  --tk-inset: #f4f1ef;
+  --tk-hover-bg: #eeeae6;
+  --tk-hover-bg-2: #eeeae6;
+  --tk-field: #eeeae6;
+  --tk-team: #f4f1ef;
+  --tk-hover-strong: #e9e4de;
+  --tk-hover-strong-2: #e9e4de;
+  --tk-hover-strong-3: #e9e4de;
+  --tk-chip: #e9e4de;
+  --tk-chip-deep: #e9e4de;
+  --tk-chip-line: #e9e4de;
+  --tk-skeleton: #e6e1db;
+  --tk-skeleton-2: #e6e1db;
+  --tk-track: #e6e1db;
+  --tk-track-2: #e6e1db;
   --tk-thumb: #ffffff;
-  --tk-search-hover: #e7dfcf;
-  --tk-switch-off: #ddd3bf;
-  --tk-switch-on: #f4502a;
-  --tk-settings-nav: #f7f3ec;
-  --tk-empty-bg: rgba(247, 243, 236, 0.8);
-  --tk-over-bg: #f1ece2;
-  --tk-over-ring: #ddd3bf;
-  --tk-line: #e7e0d2;
-  --tk-line-soft: #eae3d5;
-  --tk-line-header: #e7e0d2;
-  --tk-line-card: #e7e0d2;
-  --tk-line-card-2: #e7e0d2;
-  --tk-line-strong: #ddd3bf;
-  --tk-line-strong-2: #ddd3bf;
+  --tk-search-hover: #e9e4de;
+  --tk-switch-off: #d8d2ca;
+  --tk-switch-on: #ff6b35;
+  --tk-settings-nav: #f4f1ef;
+  --tk-empty-bg: rgba(244, 241, 239, 0.8);
+  --tk-over-bg: #eeeae6;
+  --tk-over-ring: #d8d2ca;
+  --tk-line: #e7e2dd;
+  --tk-line-soft: #eae6e1;
+  --tk-line-header: #e7e2dd;
+  --tk-line-card: #e9e4df;
+  --tk-line-card-2: #e9e4df;
+  --tk-line-strong: #d8d2ca;
+  --tk-line-strong-2: #d8d2ca;
   --tk-ink: #1c1917;
   --tk-ink-2: #44403c;
   --tk-ink-soft: #292524;
@@ -422,7 +440,7 @@
   --tk-muted-soft: #78716c;
   --tk-faint: #a8a29e;
   --tk-faint-2: #94897b;
-  --tk-faint-3: #ddd3bf;
+  --tk-faint-3: #d8d2ca;
   --tk-static-muted: #78716c;
   --tk-static-faint: #a8a29e;
   --tk-static-ink: #292524;
@@ -430,29 +448,29 @@
   --tk-ink-check: #292524;
   --tk-ink-pure: #1c1917;
   --tk-veil-mobile: rgba(28, 25, 23, 0.12);
-  --tk-hover-auth: #f1ece2;
+  --tk-hover-auth: #eeeae6;
   --tk-hover-ink: #1c1917;
   --tk-muted-hover: #78716c;
   --tk-inherit-ink: #1c1917;
   --tk-btn-white-bg: #ffffff;
   --tk-success-dot-2: #16a34a;
-  --tk-accent: #f4502a;
-  --tk-accent-soft: #ffe9e0;
+  --tk-accent: #ff6b35;
+  --tk-accent-soft: #ffede4;
   --tk-btn-bg: #1c1917;
   --tk-btn-ink: #ffffff;
-  --tk-nav-active-shadow: 0 6px 16px -6px rgba(28, 25, 23, 0.35);
+  --tk-nav-active-shadow: 0 1px 2px rgba(60, 50, 40, 0.06), inset 0 0 0 1px rgba(60, 50, 40, 0.05);
   --tk-check-bg: #1c1917;
   --tk-check-ink: #ffffff;
   --tk-tip-bg: #1c1917;
   --tk-tip-ink: #ffffff;
-  --tk-chart-line: #f4502a;
-  --tk-chart-dot: #f4502a;
+  --tk-chart-line: #ff6b35;
+  --tk-chart-dot: #ff6b35;
   --tk-chart-zero: #a8a29e;
   --tk-chart-area-opacity: 0;
   --tk-chart-tex-opacity: 1;
   --tk-chart-tip-opacity: 1;
-  --tk-delta-bg: #ffe9e0;
-  --tk-delta-ink: #b23a17;
+  --tk-delta-bg: #ffede4;
+  --tk-delta-ink: #c24a1d;
   --tk-prio-low-bg: #dce9f7;
   --tk-prio-low-ink: #1d4e89;
   --tk-prio-med-bg: #f7ebc8;
@@ -474,14 +492,14 @@
   --tk-success-line: #cfe3bb;
   --tk-success-dot: #16a34a;
   --tk-health-ok: #059669;
-  --tk-fill-1: #ede6d8;
-  --tk-fill-2: #e9e2d4;
-  --tk-fill-3: #ddd3bf;
+  --tk-fill-1: #e9e4de;
+  --tk-fill-2: #e6e1db;
+  --tk-fill-3: #d8d2ca;
   --tk-fill-4: #ffffff;
-  --tk-scrollbar: #ddd3bf;
-  --tk-flash-bg: #ffe9e0;
-  --tk-flash-ring: #f5a582;
-  --tk-flash-soft: rgba(244, 80, 42, 0.08);
+  --tk-scrollbar: #d8d2ca;
+  --tk-flash-bg: #ffede4;
+  --tk-flash-ring: #ffa07a;
+  --tk-flash-soft: rgba(255, 107, 53, 0.08);
   --tk-radius-sm: 8px;
   --tk-radius-ctl: 10px;
   --tk-radius-nav: 12px;
@@ -492,17 +510,26 @@
   --tk-radius-shell: 26px;
   --tk-radius-btn: 999px;
   --tk-radius-btn-sm: 999px;
-  --tk-shadow-card: 0 1px 2px rgba(60, 45, 25, 0.05), 0 8px 24px -12px rgba(60, 45, 25, 0.12);
-  --tk-shadow-card-hover: 0 2px 4px rgba(60, 45, 25, 0.06), 0 16px 32px -12px rgba(60, 45, 25, 0.18);
-  --tk-shadow-pop: 0 12px 40px -8px rgba(60, 45, 25, 0.18);
-  --tk-shadow-pop-2: 0 12px 40px -8px rgba(60, 45, 25, 0.18);
+  --tk-shadow-card: 0 1px 2px rgba(60, 50, 40, 0.04), 0 12px 32px -12px rgba(60, 50, 40, 0.16);
+  --tk-shadow-card-hover: 0 2px 4px rgba(60, 50, 40, 0.05), 0 20px 40px -12px rgba(60, 50, 40, 0.22);
+  --tk-shadow-pop: 0 16px 48px -12px rgba(60, 50, 40, 0.22);
+  --tk-shadow-pop-2: 0 16px 48px -12px rgba(60, 50, 40, 0.22);
   --tk-shadow-auth: 0 12px 40px -12px rgba(60, 45, 25, 0.18);
   --tk-shadow-modal: 0 24px 64px -16px rgba(60, 45, 25, 0.25);
   --tk-shadow-btn: 0 6px 16px -6px rgba(28, 25, 23, 0.35);
   --tk-shadow-ctl: 0 1px 2px rgba(60, 45, 25, 0.06);
-  --tk-shadow-sidebar: 0 1px 2px rgba(60, 45, 25, 0.04), 0 12px 32px -12px rgba(60, 45, 25, 0.14),
+  --tk-shadow-sidebar: 0 1px 2px rgba(60, 50, 40, 0.04), 0 16px 40px -16px rgba(60, 50, 40, 0.18),
     0 0 0 1px rgba(60, 45, 25, 0.04);
-  --tk-shadow-drawer: -10px 0 34px rgba(60, 45, 25, 0.06), -10px 0 250px rgba(60, 45, 25, 0.22);
+  --tk-shadow-drawer: -10px 0 34px rgba(60, 45, 25, 0.06), -10px 0 250px rgba(60, 45, 25, 0.22);  --tk-nav-active-bg: #ece7e0;
+  --tk-nav-active-ink: #1c1917;
+  --tk-nav-count-bg: rgba(28, 25, 23, 0.08);
+  --tk-nav-count-ink: #1c1917;
+  --tk-card-pad: 18px;
+  --tk-card-gap: 10px;
+  --tk-col-gap: 12px;
+  --tk-col-pad: 10px;
+  --tk-head-pt: 24px;
+  --tk-shadow-drag: 0 32px 64px -16px rgba(60, 50, 40, 0.30), 0 12px 24px -8px rgba(60, 50, 40, 0.18);
 }
 
 /* ---- movexa, dark (warm dark, same family as the light set) ---- */
@@ -568,7 +595,7 @@
   --tk-accent-soft: #3a2318;
   --tk-btn-bg: #f5f0e8;
   --tk-btn-ink: #1c1917;
-  --tk-nav-active-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.6);
+  --tk-nav-active-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 240, 220, 0.07);
   --tk-check-bg: #f5f0e8;
   --tk-check-ink: #1c1917;
   --tk-tip-bg: #0f0d0b;
@@ -610,8 +637,8 @@
   --tk-flash-bg: #3a2318;
   --tk-flash-ring: #7a3a22;
   --tk-flash-soft: rgba(255, 107, 61, 0.12);
-  --tk-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.45);
-  --tk-shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.35), 0 16px 32px -12px rgba(0, 0, 0, 0.55);
+  --tk-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -12px rgba(0, 0, 0, 0.5);
+  --tk-shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.35), 0 20px 40px -12px rgba(0, 0, 0, 0.6);
   --tk-shadow-ctl: 0 1px 2px rgba(0, 0, 0, 0.35);
   --tk-shadow-pop: 0 12px 40px -8px rgba(0, 0, 0, 0.55);
   --tk-shadow-pop-2: 0 12px 40px -8px rgba(0, 0, 0, 0.55);
@@ -620,7 +647,16 @@
   --tk-shadow-btn: 0 6px 16px -6px rgba(0, 0, 0, 0.55);
   --tk-shadow-sidebar: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -12px rgba(0, 0, 0, 0.45),
     0 0 0 1px rgba(255, 240, 220, 0.06);
-  --tk-shadow-drawer: -10px 0 34px rgba(0, 0, 0, 0.2), -10px 0 250px rgba(0, 0, 0, 0.5);
+  --tk-shadow-drawer: -10px 0 34px rgba(0, 0, 0, 0.2), -10px 0 250px rgba(0, 0, 0, 0.5);  --tk-nav-active-bg: #3a332c;
+  --tk-nav-active-ink: #f5f0e8;
+  --tk-nav-count-bg: rgba(245, 240, 232, 0.14);
+  --tk-nav-count-ink: #f5f0e8;
+  --tk-card-pad: 18px;
+  --tk-card-gap: 10px;
+  --tk-col-gap: 12px;
+  --tk-col-pad: 10px;
+  --tk-head-pt: 24px;
+  --tk-shadow-drag: 0 32px 64px -16px rgba(0, 0, 0, 0.65), 0 12px 24px -8px rgba(0, 0, 0, 0.5);
 }
 
 /* Primary action: blue gradient (boardui) / black pill (movexa).
@@ -630,12 +666,28 @@
   background: var(--tk-btn-bg);
   color: var(--tk-btn-ink);
 }
-/* Sidebar active nav item: same fill as the primary button, plus the
- * theme's selected ring/shadow. */
+/* Sidebar active nav item: fill/ink/shadow from nav tokens
+ * (boardui = primary gradient; movexa = soft warm pill). */
 .nav-active {
-  background: var(--tk-btn-bg);
-  color: var(--tk-btn-ink);
+  background: var(--tk-nav-active-bg);
+  color: var(--tk-nav-active-ink);
   box-shadow: var(--tk-nav-active-shadow);
+}
+
+/* Movexa: initials avatars go pastel-quiet (reference keeps avatar
+ * presence low); photo avatars are unaffected. BoardUI keeps the
+ * saturated identity colours. */
+[data-theme="movexa"] .avatar-initials {
+  filter: saturate(0.45) brightness(1.08);
+}
+
+/* Dragged card lift: big soft shadow while dragging (both themes;
+ * colour/strength from the theme token). Tilt/scale are applied by
+ * Board.tsx on the same element. */
+.drag-lift {
+  box-shadow: var(--tk-shadow-drag);
+  border-radius: var(--tk-radius-card);
+  will-change: transform;
 }
 
 html,

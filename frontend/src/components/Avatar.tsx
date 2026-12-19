@@ -24,7 +24,7 @@ export function Avatar({ user, size = 24 }: { user: User; size?: number }) {
   return (
     <span
       title={user.name}
-      className="inline-flex shrink-0 items-center justify-center rounded-full font-medium text-white ring-2 ring-card"
+      className="avatar-initials inline-flex shrink-0 items-center justify-center rounded-full font-medium text-white ring-2 ring-card"
       style={{ backgroundColor: user.color, width: size, height: size, fontSize: size * 0.42 }}
     >
       {user.initials}
@@ -56,7 +56,7 @@ export function InitialsAvatar({ name, size = 28 }: { name: string; size?: numbe
   return (
     <span
       title={name}
-      className="inline-flex shrink-0 items-center justify-center rounded-full font-medium text-white"
+      className="avatar-initials inline-flex shrink-0 items-center justify-center rounded-full font-medium text-white"
       style={{ backgroundColor: colorOf(name), width: size, height: size, fontSize: size * 0.42 }}
     >
       {initialsOf(name)}
@@ -68,7 +68,7 @@ function AvatarFallback({ user, size }: { user: User; size: number }) {
   return (
     <span
       title={user.name}
-      className="hidden items-center justify-center rounded-full font-medium text-white ring-2 ring-card"
+      className="avatar-initials hidden items-center justify-center rounded-full font-medium text-white ring-2 ring-card"
       style={{ backgroundColor: user.color, width: size, height: size, fontSize: size * 0.42 }}
     >
       {user.initials}

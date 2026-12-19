@@ -615,7 +615,7 @@ export default function App() {
           />
         )}
         {/* Header */}
-        <header className="border-b border-line-header bg-canvas px-4 pb-3 pt-4 sm:px-6">
+        <header className="border-b border-line-header bg-canvas px-4 pb-3 pt-(--tk-head-pt) sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
               <button

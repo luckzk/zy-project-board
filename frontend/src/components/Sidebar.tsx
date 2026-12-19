@@ -265,7 +265,7 @@ export default function Sidebar({
                 {item.count != null && (
                   <span
                     className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                      active ? 'bg-white/20 text-white' : 'bg-hover-strong text-muted'
+                      active ? 'bg-(--tk-nav-count-bg) text-(--tk-nav-count-ink)' : 'bg-hover-strong text-muted'
                     }`}
                   >
                     {item.count}
