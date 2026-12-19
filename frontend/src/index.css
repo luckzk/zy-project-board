@@ -1,6 +1,642 @@
+@import "@fontsource-variable/inter";
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* =====================================================================
+ * Round 15: dual-theme design tokens.
+ *
+ * Two visual themes share one component tree; only token values differ.
+ *   boardui — the original look, preserved value-for-value (cool greys,
+ *             blue gradient primary, original radii/shadows).
+ *   movexa  — warm off-white canvas, hairline warm borders, soft wide
+ *             shadows, larger radii, orange accent + black pill primary.
+ * Each theme has a light and a dark set: 2 x 2 = 4 token sets, selected
+ * by [data-theme] on <html> (default boardui) and the existing .dark
+ * class, which stay orthogonal.
+ *
+ * Components reference tokens only (bg-card, text-muted, rounded-card,
+ * shadow-pop, ...). @theme inline maps Tailwind colour/radius/shadow
+ * utilities onto the --tk-* variables below, so one class name resolves
+ * through whichever set is active.
+ * ===================================================================== */
+
+@theme inline {
+  --color-canvas: var(--tk-canvas);
+  --color-surface: var(--tk-surface);
+  --color-card: var(--tk-card);
+  --color-popover: var(--tk-popover);
+  --color-panel: var(--tk-panel);
+  --color-inset: var(--tk-inset);
+  --color-hover-bg: var(--tk-hover-bg);
+  --color-hover-bg-2: var(--tk-hover-bg-2);
+  --color-field: var(--tk-field);
+  --color-team: var(--tk-team);
+  --color-hover-strong: var(--tk-hover-strong);
+  --color-hover-strong-2: var(--tk-hover-strong-2);
+  --color-hover-strong-3: var(--tk-hover-strong-3);
+  --color-chip: var(--tk-chip);
+  --color-chip-deep: var(--tk-chip-deep);
+  --color-chip-line: var(--tk-chip-line);
+  --color-skeleton: var(--tk-skeleton);
+  --color-skeleton-2: var(--tk-skeleton-2);
+  --color-track: var(--tk-track);
+  --color-track-2: var(--tk-track-2);
+  --color-thumb: var(--tk-thumb);
+  --color-search-hover: var(--tk-search-hover);
+  --color-switch-off: var(--tk-switch-off);
+  --color-switch-on: var(--tk-switch-on);
+  --color-settings-nav: var(--tk-settings-nav);
+  --color-empty-bg: var(--tk-empty-bg);
+  --color-over-bg: var(--tk-over-bg);
+  --color-over-ring: var(--tk-over-ring);
+  --color-line: var(--tk-line);
+  --color-line-soft: var(--tk-line-soft);
+  --color-line-header: var(--tk-line-header);
+  --color-line-card: var(--tk-line-card);
+  --color-line-card-2: var(--tk-line-card-2);
+  --color-line-strong: var(--tk-line-strong);
+  --color-line-strong-2: var(--tk-line-strong-2);
+  --color-ink: var(--tk-ink);
+  --color-ink-2: var(--tk-ink-2);
+  --color-ink-soft: var(--tk-ink-soft);
+  --color-muted: var(--tk-muted);
+  --color-muted-strong: var(--tk-muted-strong);
+  --color-muted-soft: var(--tk-muted-soft);
+  --color-faint: var(--tk-faint);
+  --color-faint-2: var(--tk-faint-2);
+  --color-faint-3: var(--tk-faint-3);
+  --color-static-muted: var(--tk-static-muted);
+  --color-static-faint: var(--tk-static-faint);
+  --color-static-ink: var(--tk-static-ink);
+  --color-accent: var(--tk-accent);
+  --color-accent-soft: var(--tk-accent-soft);
+  --color-dot: var(--tk-chart-dot);
+  --color-static-danger: var(--tk-static-danger);
+  --color-ink-check: var(--tk-ink-check);
+  --color-ink-pure: var(--tk-ink-pure);
+  --color-veil-mobile: var(--tk-veil-mobile);
+  --color-hover-auth: var(--tk-hover-auth);
+  --color-hover-ink: var(--tk-hover-ink);
+  --color-muted-hover: var(--tk-muted-hover);
+  --color-inherit-ink: var(--tk-inherit-ink);
+  --color-btn-white-bg: var(--tk-btn-white-bg);
+  --color-success-dot-2: var(--tk-success-dot-2);
+  --color-btn-ink: var(--tk-btn-ink);
+  --color-check-bg: var(--tk-check-bg);
+  --color-check-ink: var(--tk-check-ink);
+  --color-tip-bg: var(--tk-tip-bg);
+  --color-tip-ink: var(--tk-tip-ink);
+  --color-delta-bg: var(--tk-delta-bg);
+  --color-delta-ink: var(--tk-delta-ink);
+  --color-prio-low-bg: var(--tk-prio-low-bg);
+  --color-prio-low-ink: var(--tk-prio-low-ink);
+  --color-prio-med-bg: var(--tk-prio-med-bg);
+  --color-prio-med-ink: var(--tk-prio-med-ink);
+  --color-prio-high-bg: var(--tk-prio-high-bg);
+  --color-prio-high-ink: var(--tk-prio-high-ink);
+  --color-prio-urgent-bg: var(--tk-prio-urgent-bg);
+  --color-prio-urgent-ink: var(--tk-prio-urgent-ink);
+  --color-danger-bg: var(--tk-danger-bg);
+  --color-danger-ink: var(--tk-danger-ink);
+  --color-danger-2-ink: var(--tk-danger-2-ink);
+  --color-alert-bg: var(--tk-alert-bg);
+  --color-alert-bg-2: var(--tk-alert-bg-2);
+  --color-alert-ink: var(--tk-alert-ink);
+  --color-alert-hover: var(--tk-alert-hover);
+  --color-alert-line: var(--tk-alert-line);
+  --color-success-bg: var(--tk-success-bg);
+  --color-success-ink: var(--tk-success-ink);
+  --color-success-line: var(--tk-success-line);
+  --color-success-dot: var(--tk-success-dot);
+  --color-health-ok: var(--tk-health-ok);
+  --color-fill-1: var(--tk-fill-1);
+  --color-fill-2: var(--tk-fill-2);
+  --color-fill-3: var(--tk-fill-3);
+  --color-fill-4: var(--tk-fill-4);
+
+  --radius-sm2: var(--tk-radius-sm);
+  --radius-ctl: var(--tk-radius-ctl);
+  --radius-nav: var(--tk-radius-nav);
+  --radius-card: var(--tk-radius-card);
+  --radius-pop: var(--tk-radius-pop);
+  --radius-block: var(--tk-radius-block);
+  --radius-panel: var(--tk-radius-panel);
+  --radius-shell: var(--tk-radius-shell);
+  --radius-btn: var(--tk-radius-btn);
+  --radius-btn-sm: var(--tk-radius-btn-sm);
+
+  --shadow-card: var(--tk-shadow-card);
+  --shadow-card-hover: var(--tk-shadow-card-hover);
+  --shadow-pop: var(--tk-shadow-pop);
+  --shadow-pop-2: var(--tk-shadow-pop-2);
+  --shadow-auth: var(--tk-shadow-auth);
+  --shadow-modal: var(--tk-shadow-modal);
+  --shadow-btn: var(--tk-shadow-btn);
+  --shadow-ctl: var(--tk-shadow-ctl);
+}
+
+/* ---- boardui, light (default; also applies before data-theme is set) ---- */
+:root,
+[data-theme="boardui"] {
+  --tk-canvas: #ffffff;
+  --tk-surface: #ffffff;
+  --tk-card: #ffffff;
+  --tk-popover: #ffffff;
+  --tk-panel: #f7f7f7;
+  --tk-inset: #f7f7f7;
+  --tk-hover-bg: #f7f7f7;
+  --tk-hover-bg-2: #f7f7f7;
+  --tk-field: #efefef;
+  --tk-team: #efefef;
+  --tk-hover-strong: #ececec;
+  --tk-hover-strong-2: #ececec;
+  --tk-hover-strong-3: #ececec;
+  --tk-chip: #ebebeb;
+  --tk-chip-deep: #ebebeb;
+  --tk-chip-line: #ebebeb;
+  --tk-skeleton: #e5e5e5;
+  --tk-skeleton-2: #e5e5e5;
+  --tk-track: #e8e8e8;
+  --tk-track-2: #e8e8e8;
+  --tk-thumb: #ffffff;
+  --tk-search-hover: #e3e3e3;
+  --tk-switch-off: #d9d9d9;
+  --tk-switch-on: #1660f8;
+  --tk-settings-nav: #f7f7f7;
+  --tk-empty-bg: rgba(242, 242, 242, 0.8);
+  --tk-over-bg: #ececec;
+  --tk-over-ring: #d9d9d9;
+  --tk-line: #ebebeb;
+  --tk-line-soft: #e5e5e5;
+  --tk-line-header: #ebebeb;
+  --tk-line-card: #e7eaec;
+  --tk-line-card-2: #e7eaec;
+  --tk-line-strong: #d9d9d9;
+  --tk-line-strong-2: #d9d9d9;
+  --tk-ink: #0a0a0a;
+  --tk-ink-2: #262626;
+  --tk-ink-soft: #171717;
+  --tk-muted: #737373;
+  --tk-muted-strong: #737373;
+  --tk-muted-soft: #737373;
+  --tk-faint: #a3a3a3;
+  --tk-faint-2: #8a8a8a;
+  --tk-faint-3: #d9d9d9;
+  --tk-static-muted: #737373;
+  --tk-static-faint: #a3a3a3;
+  --tk-static-ink: #171717;
+  --tk-static-danger: #a50036;
+  --tk-ink-check: #171717;
+  --tk-ink-pure: #0a0a0a;
+  --tk-veil-mobile: rgba(0, 0, 0, 0.1);
+  --tk-hover-auth: #f7f7f7;
+  --tk-hover-ink: #0a0a0a;
+  --tk-muted-hover: #737373;
+  --tk-inherit-ink: #0a0a0a;
+  --tk-btn-white-bg: #ffffff;
+  --tk-success-dot-2: #16a34a;
+  --tk-accent: #2476ff;
+  --tk-accent-soft: #dbeafe;
+  --tk-btn-bg: linear-gradient(180deg, #2678ff, #1f6eff);
+  --tk-btn-ink: #ffffff;
+  --tk-nav-active-shadow: 0 0 0 1px #ac4bff, inset 0 1px 0 0 rgba(255, 255, 255, 0.25);
+  --tk-check-bg: #171717;
+  --tk-check-ink: #ffffff;
+  --tk-tip-bg: #171717;
+  --tk-tip-ink: #ffffff;
+  --tk-chart-line: #c07eff;
+  --tk-chart-dot: #ac4bff;
+  --tk-chart-zero: #a1a1a1;
+  --tk-chart-area-opacity: 1;
+  --tk-chart-tex-opacity: 0;
+  --tk-chart-tip-opacity: 0;
+  --tk-delta-bg: #f3e8ff;
+  --tk-delta-ink: #6d28d9;
+  --tk-prio-low-bg: #bedbff;
+  --tk-prio-low-ink: #193cb8;
+  --tk-prio-med-bg: #fff085;
+  --tk-prio-med-ink: #894b00;
+  --tk-prio-high-bg: #ffd6a7;
+  --tk-prio-high-ink: #b75729;
+  --tk-prio-urgent-bg: #ffccd3;
+  --tk-prio-urgent-ink: #a50036;
+  --tk-danger-bg: #fff1f1;
+  --tk-danger-ink: #a50036;
+  --tk-danger-2-ink: #dc2626;
+  --tk-alert-bg: #fef2f2;
+  --tk-alert-bg-2: #fef2f2;
+  --tk-alert-ink: #b91c1c;
+  --tk-alert-hover: #fee2e2;
+  --tk-alert-line: #fecaca;
+  --tk-success-bg: #f0fdf4;
+  --tk-success-ink: #166534;
+  --tk-success-line: #bbf7d0;
+  --tk-success-dot: #16a34a;
+  --tk-health-ok: #059669;
+  --tk-fill-1: #ededed;
+  --tk-fill-2: #e5e5e5;
+  --tk-fill-3: #d9d9d9;
+  --tk-fill-4: #ffffff;
+  --tk-scrollbar: #d9d9d9;
+  --tk-flash-bg: #dbeafe;
+  --tk-flash-ring: #93c5fd;
+  --tk-flash-soft: rgba(36, 118, 255, 0.07);
+  --tk-radius-sm: 6px;
+  --tk-radius-ctl: 8px;
+  --tk-radius-nav: 10px;
+  --tk-radius-card: 12px;
+  --tk-radius-pop: 14px;
+  --tk-radius-block: 16px;
+  --tk-radius-panel: 20px;
+  --tk-radius-shell: 24px;
+  --tk-radius-btn: 10px;
+  --tk-radius-btn-sm: 8px;
+  --tk-shadow-card: 0 1px 2px rgba(10, 10, 10, 0.04);
+  --tk-shadow-card-hover: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --tk-shadow-pop: 0 8px 30px rgba(10, 10, 0, 0.12);
+  --tk-shadow-pop-2: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --tk-shadow-auth: 0 8px 30px rgba(10, 10, 10, 0.06);
+  --tk-shadow-modal: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  --tk-shadow-btn: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --tk-shadow-ctl: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --tk-shadow-sidebar: 0 1px 0 0 rgba(0, 0, 0, 0.02), 0 1px 12px 0 rgba(0, 0, 0, 0.06),
+    0 0 1px 0 rgba(0, 0, 0, 0.32);
+  --tk-shadow-drawer: -10px 0 34px rgba(0, 0, 0, 0.05), -10px 0 250px rgba(0, 0, 0, 0.25);
+}
+
+/* ---- boardui, dark ---- */
+.dark,
+.dark[data-theme="boardui"] {
+  --tk-canvas: #121212;
+  --tk-surface: #171717;
+  --tk-card: #202020;
+  --tk-popover: #1f1f1f;
+  --tk-panel: #171717;
+  --tk-inset: #202020;
+  --tk-hover-bg: #262626;
+  --tk-hover-bg-2: #2e2e2e;
+  --tk-field: #262626;
+  --tk-team: #202020;
+  --tk-hover-strong: #262626;
+  --tk-hover-strong-2: #2e2e2e;
+  --tk-hover-strong-3: #2a2a2a;
+  --tk-chip: #262626;
+  --tk-chip-deep: #202020;
+  --tk-chip-line: #2e2e2e;
+  --tk-skeleton: #2e2e2e;
+  --tk-skeleton-2: #262626;
+  --tk-track: #101010;
+  --tk-track-2: #262626;
+  --tk-thumb: #2a2a2a;
+  --tk-search-hover: #2a2a2a;
+  --tk-switch-off: #2e2e2e;
+  --tk-switch-on: #1660f8;
+  --tk-settings-nav: #121212;
+  --tk-empty-bg: rgba(32, 32, 32, 0.8);
+  --tk-over-bg: #1f1f1f;
+  --tk-over-ring: #2e2e2e;
+  --tk-line: #2e2e2e;
+  --tk-line-soft: #2e2e2e;
+  --tk-line-header: #262626;
+  --tk-line-card: #262626;
+  --tk-line-card-2: #2e2e2e;
+  --tk-line-strong: #3d3d3d;
+  --tk-line-strong-2: #2e2e2e;
+  --tk-ink: #f5f5f5;
+  --tk-ink-2: #e5e5e5;
+  --tk-ink-soft: #ededed;
+  --tk-muted: #a3a3a3;
+  --tk-muted-strong: #d4d4d4;
+  --tk-muted-soft: #e5e5e5;
+  --tk-faint: #737373;
+  --tk-faint-2: #a3a3a3;
+  --tk-faint-3: #2e2e2e;
+  --tk-static-muted: #737373;
+  --tk-static-faint: #a3a3a3;
+  --tk-static-ink: #171717;
+  --tk-static-danger: #a50036;
+  --tk-ink-check: #ffffff;
+  --tk-ink-pure: #ffffff;
+  --tk-veil-mobile: rgba(255, 255, 255, 0.05);
+  --tk-hover-auth: #202020;
+  --tk-hover-ink: #737373;
+  --tk-muted-hover: #f5f5f5;
+  --tk-inherit-ink: #e5e5e5;
+  --tk-btn-white-bg: #262626;
+  --tk-success-dot-2: #22c55e;
+  --tk-accent: #2476ff;
+  --tk-accent-soft: #1e3a5f;
+  --tk-btn-bg: linear-gradient(180deg, #2678ff, #1f6eff);
+  --tk-btn-ink: #ffffff;
+  --tk-nav-active-shadow: 0 0 0 1px #ac4bff, inset 0 1px 0 0 rgba(255, 255, 255, 0.25);
+  --tk-check-bg: #ffffff;
+  --tk-check-ink: #000000;
+  --tk-tip-bg: #ffffff;
+  --tk-tip-ink: #000000;
+  --tk-chart-line: #c07eff;
+  --tk-chart-dot: #ac4bff;
+  --tk-chart-zero: #a1a1a1;
+  --tk-chart-area-opacity: 1;
+  --tk-chart-tex-opacity: 0;
+  --tk-chart-tip-opacity: 0;
+  --tk-delta-bg: rgba(88, 28, 135, 0.5);
+  --tk-delta-ink: #d8b4fe;
+  --tk-prio-low-bg: rgba(190, 219, 255, 0.15);
+  --tk-prio-low-ink: #9cc3ff;
+  --tk-prio-med-bg: rgba(255, 240, 133, 0.15);
+  --tk-prio-med-ink: #ffd666;
+  --tk-prio-high-bg: rgba(255, 214, 167, 0.15);
+  --tk-prio-high-ink: #ffb877;
+  --tk-prio-urgent-bg: rgba(255, 204, 211, 0.15);
+  --tk-prio-urgent-ink: #ff9eb0;
+  --tk-danger-bg: rgba(165, 0, 54, 0.2);
+  --tk-danger-ink: #ffccd3;
+  --tk-danger-2-ink: #f87171;
+  --tk-alert-bg: #450a0a;
+  --tk-alert-bg-2: #2a1a1a;
+  --tk-alert-ink: #fca5a5;
+  --tk-alert-hover: #7f1d1d;
+  --tk-alert-line: #7f1d1d;
+  --tk-success-bg: #052e16;
+  --tk-success-ink: #86efac;
+  --tk-success-line: #14532d;
+  --tk-success-dot: #16a34a;
+  --tk-health-ok: #059669;
+  --tk-fill-1: #2a2a2a;
+  --tk-fill-2: #262626;
+  --tk-fill-3: #2e2e2e;
+  --tk-fill-4: #3d3d3d;
+  --tk-scrollbar: #2e2e2e;
+  --tk-flash-bg: #1e3a5f;
+  --tk-flash-ring: #3b82f6;
+  --tk-flash-soft: rgba(36, 118, 255, 0.12);
+  --tk-shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.5);
+  --tk-shadow-auth: none;
+  --tk-shadow-sidebar: 0 1px 0 0 rgba(0, 0, 0, 0.02), 0 1px 12px 0 rgba(0, 0, 0, 0.06),
+    0 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* ---- movexa, light ---- */
+[data-theme="movexa"] {
+  --tk-canvas: #f3f0ea;
+  --tk-surface: #ffffff;
+  --tk-card: #ffffff;
+  --tk-popover: #ffffff;
+  --tk-panel: #faf7f1;
+  --tk-inset: #f7f3ec;
+  --tk-hover-bg: #f1ece2;
+  --tk-hover-bg-2: #f1ece2;
+  --tk-field: #f1ece2;
+  --tk-team: #f5f0e6;
+  --tk-hover-strong: #ede6d8;
+  --tk-hover-strong-2: #ede6d8;
+  --tk-hover-strong-3: #ede6d8;
+  --tk-chip: #ede6d8;
+  --tk-chip-deep: #ede6d8;
+  --tk-chip-line: #ede6d8;
+  --tk-skeleton: #e9e2d4;
+  --tk-skeleton-2: #e9e2d4;
+  --tk-track: #e9e2d4;
+  --tk-track-2: #e9e2d4;
+  --tk-thumb: #ffffff;
+  --tk-search-hover: #e7dfcf;
+  --tk-switch-off: #ddd3bf;
+  --tk-switch-on: #f4502a;
+  --tk-settings-nav: #f7f3ec;
+  --tk-empty-bg: rgba(247, 243, 236, 0.8);
+  --tk-over-bg: #f1ece2;
+  --tk-over-ring: #ddd3bf;
+  --tk-line: #e7e0d2;
+  --tk-line-soft: #eae3d5;
+  --tk-line-header: #e7e0d2;
+  --tk-line-card: #e7e0d2;
+  --tk-line-card-2: #e7e0d2;
+  --tk-line-strong: #ddd3bf;
+  --tk-line-strong-2: #ddd3bf;
+  --tk-ink: #1c1917;
+  --tk-ink-2: #44403c;
+  --tk-ink-soft: #292524;
+  --tk-muted: #78716c;
+  --tk-muted-strong: #6b6259;
+  --tk-muted-soft: #78716c;
+  --tk-faint: #a8a29e;
+  --tk-faint-2: #94897b;
+  --tk-faint-3: #ddd3bf;
+  --tk-static-muted: #78716c;
+  --tk-static-faint: #a8a29e;
+  --tk-static-ink: #292524;
+  --tk-static-danger: #a50036;
+  --tk-ink-check: #292524;
+  --tk-ink-pure: #1c1917;
+  --tk-veil-mobile: rgba(28, 25, 23, 0.12);
+  --tk-hover-auth: #f1ece2;
+  --tk-hover-ink: #1c1917;
+  --tk-muted-hover: #78716c;
+  --tk-inherit-ink: #1c1917;
+  --tk-btn-white-bg: #ffffff;
+  --tk-success-dot-2: #16a34a;
+  --tk-accent: #f4502a;
+  --tk-accent-soft: #ffe9e0;
+  --tk-btn-bg: #1c1917;
+  --tk-btn-ink: #ffffff;
+  --tk-nav-active-shadow: 0 6px 16px -6px rgba(28, 25, 23, 0.35);
+  --tk-check-bg: #1c1917;
+  --tk-check-ink: #ffffff;
+  --tk-tip-bg: #1c1917;
+  --tk-tip-ink: #ffffff;
+  --tk-chart-line: #f4502a;
+  --tk-chart-dot: #f4502a;
+  --tk-chart-zero: #a8a29e;
+  --tk-chart-area-opacity: 0;
+  --tk-chart-tex-opacity: 1;
+  --tk-chart-tip-opacity: 1;
+  --tk-delta-bg: #ffe9e0;
+  --tk-delta-ink: #b23a17;
+  --tk-prio-low-bg: #dce9f7;
+  --tk-prio-low-ink: #1d4e89;
+  --tk-prio-med-bg: #f7ebc8;
+  --tk-prio-med-ink: #7a5200;
+  --tk-prio-high-bg: #ffe3cc;
+  --tk-prio-high-ink: #a34a12;
+  --tk-prio-urgent-bg: #fbd9de;
+  --tk-prio-urgent-ink: #a50036;
+  --tk-danger-bg: #fff1ec;
+  --tk-danger-ink: #a50036;
+  --tk-danger-2-ink: #dc2626;
+  --tk-alert-bg: #fff1ec;
+  --tk-alert-bg-2: #fff1ec;
+  --tk-alert-ink: #b91c1c;
+  --tk-alert-hover: #ffe3d9;
+  --tk-alert-line: #f5c6b8;
+  --tk-success-bg: #f2f7ec;
+  --tk-success-ink: #166534;
+  --tk-success-line: #cfe3bb;
+  --tk-success-dot: #16a34a;
+  --tk-health-ok: #059669;
+  --tk-fill-1: #ede6d8;
+  --tk-fill-2: #e9e2d4;
+  --tk-fill-3: #ddd3bf;
+  --tk-fill-4: #ffffff;
+  --tk-scrollbar: #ddd3bf;
+  --tk-flash-bg: #ffe9e0;
+  --tk-flash-ring: #f5a582;
+  --tk-flash-soft: rgba(244, 80, 42, 0.08);
+  --tk-radius-sm: 8px;
+  --tk-radius-ctl: 10px;
+  --tk-radius-nav: 12px;
+  --tk-radius-card: 18px;
+  --tk-radius-pop: 16px;
+  --tk-radius-block: 20px;
+  --tk-radius-panel: 22px;
+  --tk-radius-shell: 26px;
+  --tk-radius-btn: 999px;
+  --tk-radius-btn-sm: 999px;
+  --tk-shadow-card: 0 1px 2px rgba(60, 45, 25, 0.05), 0 8px 24px -12px rgba(60, 45, 25, 0.12);
+  --tk-shadow-card-hover: 0 2px 4px rgba(60, 45, 25, 0.06), 0 16px 32px -12px rgba(60, 45, 25, 0.18);
+  --tk-shadow-pop: 0 12px 40px -8px rgba(60, 45, 25, 0.18);
+  --tk-shadow-pop-2: 0 12px 40px -8px rgba(60, 45, 25, 0.18);
+  --tk-shadow-auth: 0 12px 40px -12px rgba(60, 45, 25, 0.18);
+  --tk-shadow-modal: 0 24px 64px -16px rgba(60, 45, 25, 0.25);
+  --tk-shadow-btn: 0 6px 16px -6px rgba(28, 25, 23, 0.35);
+  --tk-shadow-ctl: 0 1px 2px rgba(60, 45, 25, 0.06);
+  --tk-shadow-sidebar: 0 1px 2px rgba(60, 45, 25, 0.04), 0 12px 32px -12px rgba(60, 45, 25, 0.14),
+    0 0 0 1px rgba(60, 45, 25, 0.04);
+  --tk-shadow-drawer: -10px 0 34px rgba(60, 45, 25, 0.06), -10px 0 250px rgba(60, 45, 25, 0.22);
+}
+
+/* ---- movexa, dark (warm dark, same family as the light set) ---- */
+.dark[data-theme="movexa"] {
+  --tk-canvas: #171310;
+  --tk-surface: #211c18;
+  --tk-card: #26211c;
+  --tk-popover: #292320;
+  --tk-panel: #1e1a16;
+  --tk-inset: #26211c;
+  --tk-hover-bg: #2e2822;
+  --tk-hover-bg-2: #38302a;
+  --tk-field: #2a2420;
+  --tk-team: #26211c;
+  --tk-hover-strong: #2e2822;
+  --tk-hover-strong-2: #38302a;
+  --tk-hover-strong-3: #332c26;
+  --tk-chip: #2e2822;
+  --tk-chip-deep: #26211c;
+  --tk-chip-line: #38302a;
+  --tk-skeleton: #38302a;
+  --tk-skeleton-2: #2e2822;
+  --tk-track: #100d0b;
+  --tk-track-2: #2e2822;
+  --tk-thumb: #38302a;
+  --tk-search-hover: #332c26;
+  --tk-switch-off: #38302a;
+  --tk-switch-on: #ff6b3d;
+  --tk-settings-nav: #171310;
+  --tk-empty-bg: rgba(38, 33, 28, 0.8);
+  --tk-over-bg: #292320;
+  --tk-over-ring: #38302a;
+  --tk-line: #332c26;
+  --tk-line-soft: #332c26;
+  --tk-line-header: #2e2822;
+  --tk-line-card: #2e2822;
+  --tk-line-card-2: #38302a;
+  --tk-line-strong: #453b32;
+  --tk-line-strong-2: #332c26;
+  --tk-ink: #f5f0e8;
+  --tk-ink-2: #d6cfc4;
+  --tk-ink-soft: #ede6da;
+  --tk-muted: #a79e91;
+  --tk-muted-strong: #c9c0b2;
+  --tk-muted-soft: #d6cfc4;
+  --tk-faint: #7a7264;
+  --tk-faint-2: #a79e91;
+  --tk-faint-3: #38302a;
+  --tk-static-muted: #a79e91;
+  --tk-static-faint: #a79e91;
+  --tk-static-ink: #f5f0e8;
+  --tk-static-danger: #ff9eb0;
+  --tk-ink-check: #f5f0e8;
+  --tk-ink-pure: #f5f0e8;
+  --tk-veil-mobile: rgba(245, 240, 232, 0.06);
+  --tk-hover-auth: #26211c;
+  --tk-hover-ink: #a79e91;
+  --tk-muted-hover: #f5f0e8;
+  --tk-inherit-ink: #d6cfc4;
+  --tk-btn-white-bg: #2e2822;
+  --tk-success-dot-2: #22c55e;
+  --tk-accent: #ff6b3d;
+  --tk-accent-soft: #3a2318;
+  --tk-btn-bg: #f5f0e8;
+  --tk-btn-ink: #1c1917;
+  --tk-nav-active-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.6);
+  --tk-check-bg: #f5f0e8;
+  --tk-check-ink: #1c1917;
+  --tk-tip-bg: #0f0d0b;
+  --tk-tip-ink: #f5f0e8;
+  --tk-chart-line: #ff6b3d;
+  --tk-chart-dot: #ff6b3d;
+  --tk-chart-zero: #7a7264;
+  --tk-chart-area-opacity: 0;
+  --tk-chart-tex-opacity: 1;
+  --tk-chart-tip-opacity: 1;
+  --tk-delta-bg: #3a2318;
+  --tk-delta-ink: #ff9a75;
+  --tk-prio-low-bg: rgba(120, 170, 230, 0.16);
+  --tk-prio-low-ink: #9cc3ff;
+  --tk-prio-med-bg: rgba(240, 200, 90, 0.16);
+  --tk-prio-med-ink: #ffd666;
+  --tk-prio-high-bg: rgba(255, 150, 80, 0.18);
+  --tk-prio-high-ink: #ffb877;
+  --tk-prio-urgent-bg: rgba(255, 120, 140, 0.16);
+  --tk-prio-urgent-ink: #ff9eb0;
+  --tk-danger-bg: rgba(200, 60, 40, 0.18);
+  --tk-danger-ink: #ffccd3;
+  --tk-danger-2-ink: #f87171;
+  --tk-alert-bg: #3d1a12;
+  --tk-alert-bg-2: #2e1b14;
+  --tk-alert-ink: #fca5a5;
+  --tk-alert-hover: #57251a;
+  --tk-alert-line: #57251a;
+  --tk-success-bg: #14240f;
+  --tk-success-ink: #86efac;
+  --tk-success-line: #2c4a1e;
+  --tk-success-dot: #16a34a;
+  --tk-health-ok: #059669;
+  --tk-fill-1: #332c26;
+  --tk-fill-2: #2e2822;
+  --tk-fill-3: #38302a;
+  --tk-fill-4: #453b32;
+  --tk-scrollbar: #38302a;
+  --tk-flash-bg: #3a2318;
+  --tk-flash-ring: #7a3a22;
+  --tk-flash-soft: rgba(255, 107, 61, 0.12);
+  --tk-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.45);
+  --tk-shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.35), 0 16px 32px -12px rgba(0, 0, 0, 0.55);
+  --tk-shadow-ctl: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --tk-shadow-pop: 0 12px 40px -8px rgba(0, 0, 0, 0.55);
+  --tk-shadow-pop-2: 0 12px 40px -8px rgba(0, 0, 0, 0.55);
+  --tk-shadow-auth: 0 12px 40px -12px rgba(0, 0, 0, 0.5);
+  --tk-shadow-modal: 0 24px 64px -16px rgba(0, 0, 0, 0.6);
+  --tk-shadow-btn: 0 6px 16px -6px rgba(0, 0, 0, 0.55);
+  --tk-shadow-sidebar: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -12px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 240, 220, 0.06);
+  --tk-shadow-drawer: -10px 0 34px rgba(0, 0, 0, 0.2), -10px 0 250px rgba(0, 0, 0, 0.5);
+}
+
+/* Primary action: blue gradient (boardui) / black pill (movexa).
+ * Background and ink come from tokens; radius stays a utility class
+ * (rounded-btn / rounded-btn-sm / rounded-full) at each call site. */
+.btn-primary {
+  background: var(--tk-btn-bg);
+  color: var(--tk-btn-ink);
+}
+/* Sidebar active nav item: same fill as the primary button, plus the
+ * theme's selected ring/shadow. */
+.nav-active {
+  background: var(--tk-btn-bg);
+  color: var(--tk-btn-ink);
+  box-shadow: var(--tk-nav-active-shadow);
+}
 
 html,
 body,
@@ -9,30 +645,28 @@ body,
 }
 
 body {
+  /* Inter (self-hosted variable font) for Latin/digits in both themes;
+   * CJK stays on the system stack. Tabular numerals everywhere so
+   * counts and chart values do not jitter while they change. */
   font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", sans-serif;
+    "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 
 /* Thin scrollbars for the kanban columns */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgb(217 217 217) transparent;
-}
-.dark * {
-  scrollbar-color: rgb(46 46 46) transparent;
+  scrollbar-color: var(--tk-scrollbar) transparent;
 }
 *::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 *::-webkit-scrollbar-thumb {
-  background: rgb(217 217 217);
+  background: var(--tk-scrollbar);
   border-radius: 9999px;
-}
-.dark *::-webkit-scrollbar-thumb {
-  background: rgb(46 46 46);
 }
 
 /* ---- Entrance animations (measured from the original) ----
@@ -82,6 +716,27 @@ body {
 .anim-fade-in { animation: fade-in 200ms ease-out both; }
 .anim-fade-out { animation: fade-out 200ms ease-out both; }
 
+/* ---- Round 15: page switch + staggered entrance (both themes) ----
+ * Switching board <-> projects: the old page fades/slides out over
+ * 140ms (App delays the state swap), then the new page's blocks rise
+ * in with a per-item stagger (fade + 10px translateY, 320ms each,
+ * delays capped in JS so the whole sequence stays under ~650ms).
+ * The board's first paint uses the same stagger for columns/cards.
+ * Only transform/opacity are animated. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.stagger-in { animation: rise-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.page-leaving {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 140ms ease-in, transform 140ms ease-in;
+}
+.page-enter {
+  transition: opacity 140ms ease-out, transform 140ms ease-out;
+}
+
 /* ---- Ticket-detail genie (original ticket-detail-modal-module) ---- */
 .genie-root { isolation: isolate; }
 .genie-surface { height: 100%; min-height: 0; position: relative; }
@@ -96,10 +751,10 @@ body {
    * re-rasterizing the 250px-blur shadow every frame. */
   will-change: transform, opacity;
   transform-origin: 100% 100%;
-  border-radius: 24px;
+  border-radius: var(--tk-radius-shell);
   position: absolute;
   inset: 0;
-  box-shadow: -10px 0 34px rgba(0, 0, 0, 0.05), -10px 0 250px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--tk-shadow-drawer);
 }
 .genie-bands {
   pointer-events: none;
@@ -213,19 +868,17 @@ body {
 .anim-mobile-sidebar-in { animation: mobile-sidebar-in .325s cubic-bezier(.42, 0, .58, 1) both; }
 .anim-mobile-sidebar-out { animation: mobile-sidebar-out .325s cubic-bezier(.42, 0, .58, 1) both; }
 
-/* ---- Round 6: sidebar shadow token (original) ---- */
-.shadow-sidebar { box-shadow: 0 1px 0 0 rgba(0, 0, 0, .02), 0 1px 12px 0 rgba(0, 0, 0, .06), 0 0 1px 0 rgba(0, 0, 0, .32); }
-.dark .shadow-sidebar { box-shadow: 0 1px 0 0 rgba(0, 0, 0, .02), 0 1px 12px 0 rgba(0, 0, 0, .06), 0 0 1px 0 rgba(255, 255, 255, .12); }
-.shadow-nav-selected { box-shadow: 0 0 0 1px #ac4bff, inset 0 1px 0 0 rgba(255, 255, 255, .25); }
+/* ---- Sidebar shadow (tokenised in round 15) ---- */
+.shadow-sidebar { box-shadow: var(--tk-shadow-sidebar); }
 
 /* ---- Round 14: new-project highlight (project page) ---- */
 @keyframes row-flash {
-  0% { background-color: #DBEAFE; box-shadow: 0 0 0 1px #93C5FD; }
+  0% { background-color: var(--tk-flash-bg); box-shadow: 0 0 0 1px var(--tk-flash-ring); }
   100% { background-color: transparent; box-shadow: 0 0 0 1px transparent; }
 }
 .flash-new { animation: row-flash 1.6s ease-out both; }
 @keyframes detail-flash {
-  0% { background-color: rgba(36, 118, 255, 0.07); }
+  0% { background-color: var(--tk-flash-soft); }
   100% { background-color: transparent; }
 }
 .detail-flash { animation: detail-flash 1.6s ease-out both; }
@@ -233,6 +886,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .anim-pop-in, .anim-pop-out, .anim-dialog-in, .anim-dialog-out,
   .animate-number-fade, .empty-anim-card, .empty-anim-front, .empty-anim-line,
-  .anim-mobile-sidebar-in, .anim-mobile-sidebar-out { animation: none; }
-  .card-slot, .card-slot-inner, .mobile-nav-main, .mobile-nav-overlay { transition: none; }
+  .anim-mobile-sidebar-in, .anim-mobile-sidebar-out, .stagger-in { animation: none; }
+  .card-slot, .card-slot-inner, .mobile-nav-main, .mobile-nav-overlay,
+  .page-leaving, .page-enter { transition: none; }
 }

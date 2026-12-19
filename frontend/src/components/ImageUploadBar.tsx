@@ -34,7 +34,7 @@ export default function ImageUploadBar({
       disabled={uploading}
       aria-label="上传图片"
       title="上传图片"
-      className="flex size-7 items-center justify-center rounded-lg text-[#737373] hover:bg-[#ECECEC] hover:text-[#0A0A0A] disabled:opacity-40 dark:text-[#A3A3A3] dark:hover:bg-[#2E2E2E] dark:hover:text-[#F5F5F5]"
+      className="flex size-7 items-center justify-center rounded-ctl text-muted hover:bg-hover-strong-2 hover:text-ink disabled:opacity-40"
     >
       {uploading ? (
         <span

@@ -5,6 +5,7 @@ import { Menu } from './Menu'
 import type { MenuItemDef } from './Menu'
 import { useMountTransition } from '../lib/useMountTransition'
 import type { AuthUser } from '../types'
+import type { ThemeName } from '../App'
 
 const NAV: { id: string; label: string; icon: IconName; count?: number }[] = [
   { id: 'home', label: '主页', icon: 'home', count: 152 },
@@ -38,6 +39,8 @@ export default function Sidebar({
   onToggleCollapse,
   dark,
   onToggleDark,
+  themeName,
+  onThemeName,
   mobileOpen,
   onNavigate,
   currentUser,
@@ -48,6 +51,8 @@ export default function Sidebar({
   onToggleCollapse: () => void
   dark: boolean
   onToggleDark: (origin?: { x: number; y: number }) => void
+  themeName: ThemeName
+  onThemeName: (name: ThemeName) => void
   mobileOpen: boolean
   onNavigate: (id: string) => void
   currentUser: AuthUser
@@ -115,7 +120,7 @@ export default function Sidebar({
       label: (
         <span className="flex w-full items-center justify-between gap-2">
           Messages
-          <span className="rounded-full bg-[#ECECEC] px-1.5 py-px text-[11px] font-medium text-[#737373] dark:bg-[#262626] dark:text-[#A3A3A3]">94</span>
+          <span className="rounded-full bg-hover-strong px-1.5 py-px text-[11px] font-medium text-muted">94</span>
         </span>
       ),
       icon: <Icon name="inbox" size={16} />,
@@ -131,26 +136,26 @@ export default function Sidebar({
   ]
 
   const body = (
-    <div className="flex h-full flex-col bg-[#F7F7F7] dark:bg-[#171717]">
+    <div className="flex h-full flex-col bg-panel">
       {/* User — subtly rounded row, grey avatar + name, collapse icon */}
       <div
-        className={`flex items-center rounded-[10px] px-2 py-2 hover:bg-[#ECECEC] dark:hover:bg-[#262626] ${
+        className={`flex items-center rounded-nav px-2 py-2 hover:bg-hover-strong ${
           collapsed ? 'justify-center' : 'gap-2.5'
         }`}
       >
         <button
           onClick={() => collapsed && onToggleCollapse()}
           title={collapsed ? '展开侧边栏' : currentUser.name}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5E5E5] text-sm font-semibold text-[#737373] dark:bg-[#262626] dark:text-[#E5E5E5]"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-skeleton-2 text-sm font-semibold text-muted-soft"
         >
           {currentUser.name.slice(0, 1).toUpperCase()}
         </button>
         <CollapseLabel collapsed={collapsed}>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold whitespace-nowrap text-[#0A0A0A] dark:text-[#F5F5F5]">
+            <span className="block truncate text-sm font-semibold whitespace-nowrap text-ink">
               {currentUser.name}
             </span>
-            <span className="block truncate text-[11px] whitespace-nowrap text-[#737373] dark:text-[#A3A3A3]">
+            <span className="block truncate text-[11px] whitespace-nowrap text-muted">
               {currentUser.email}
             </span>
           </span>
@@ -159,7 +164,7 @@ export default function Sidebar({
           <button
             onClick={onToggleCollapse}
             title="收起侧边栏"
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#737373] hover:bg-[#ECECEC] hover:text-[#0A0A0A] dark:hover:bg-[#262626]"
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm2 text-static-muted hover:bg-hover-strong hover:text-hover-ink"
             aria-label="收起侧边栏"
           >
             <Icon name="chevronLeft" size={16} />
@@ -168,11 +173,11 @@ export default function Sidebar({
       </div>
 
       {/* Quick search — pill button that expands into an input (original:
-          w-full rounded-full bg #EBEBEB, ⌘L kbd; Esc closes and refocuses). */}
+          w-full rounded-full bg-chip-deep, ⌘L kbd; Esc closes and refocuses). */}
       <div className="pt-2 pb-2">
         {searchOpen ? (
-          <div className="flex items-center gap-2 rounded-full bg-[#EBEBEB] p-2 dark:bg-[#202020]">
-            <span className="shrink-0 text-[#737373] dark:text-[#A3A3A3]">
+          <div className="flex items-center gap-2 rounded-full bg-chip-deep p-2">
+            <span className="shrink-0 text-muted">
               <Icon name="search" size={18} />
             </span>
             <input
@@ -188,12 +193,12 @@ export default function Sidebar({
                 }
               }}
               placeholder="搜索导航…"
-              className="min-w-0 flex-1 bg-transparent text-sm text-[#0A0A0A] outline-none placeholder:text-[#737373] dark:text-[#F5F5F5]"
+              className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-static-muted"
             />
             <button
               onClick={closeSearch}
               aria-label="关闭搜索"
-              className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[#737373] hover:bg-[#D9D9D9] dark:text-[#A3A3A3] dark:hover:bg-[#2E2E2E]"
+              className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted hover:bg-switch-off"
             >
               <Icon name="close" size={14} />
             </button>
@@ -214,18 +219,18 @@ export default function Sidebar({
                 window.setTimeout(() => searchInputRef.current?.focus(), 0)
               }
             }}
-            className={`flex cursor-pointer items-center gap-2 p-2 transition-[width,border-radius,background-color] duration-300 ease-in-out hover:bg-[#E3E3E3]/55 dark:hover:bg-[#2A2A2A]/55 ${
-              collapsed ? 'w-9 rounded-full bg-[#EBEBEB] dark:bg-[#202020]' : 'w-full rounded-full bg-[#EBEBEB] dark:bg-[#202020]'
+            className={`flex cursor-pointer items-center gap-2 p-2 transition-[width,border-radius,background-color] duration-300 ease-in-out hover:bg-search-hover/55 ${
+              collapsed ? 'w-9 rounded-full bg-chip-deep' : 'w-full rounded-full bg-chip-deep'
             }`}
           >
             <span className={`flex min-w-0 items-center gap-2 ${collapsed ? '' : 'flex-1'}`}>
-              <Icon name="search" size={18} className="shrink-0 text-[#737373] dark:text-[#A3A3A3]" />
+              <Icon name="search" size={18} className="shrink-0 text-muted" />
               <CollapseLabel collapsed={collapsed}>
-                <span className="text-sm whitespace-nowrap text-[#737373] dark:text-[#A3A3A3]">快速搜索</span>
+                <span className="text-sm whitespace-nowrap text-muted">快速搜索</span>
               </CollapseLabel>
             </span>
             <CollapseLabel collapsed={collapsed}>
-              <kbd className="rounded border border-[#D9D9D9] bg-[#F7F7F7] px-1 text-[10px] text-[#737373] dark:border-[#2E2E2E] dark:bg-[#262626] dark:text-[#A3A3A3]">
+              <kbd className="rounded border border-line-strong-2 bg-hover-bg px-1 text-[10px] text-muted">
                 ⌘L
               </kbd>
             </CollapseLabel>
@@ -246,10 +251,10 @@ export default function Sidebar({
                 handleNav(item.id)
               }}
               title={item.label}
-              className={`flex h-[38px] items-center gap-3 rounded-[10px] px-3 text-sm ${
+              className={`flex h-[38px] items-center gap-3 rounded-nav px-3 text-sm ${
                 active
-                  ? 'bg-[linear-gradient(180deg,#2678FF,#1F6EFF)] font-medium text-white shadow-nav-selected'
-                  : 'text-[#737373] hover:bg-[#ECECEC] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#F5F5F5]'
+                  ? 'nav-active font-medium'
+                  : 'text-muted hover:bg-hover-strong hover:text-muted-hover'
               } ${collapsed ? 'justify-center px-0' : ''}`}
             >
               <span className="flex h-4 w-4 shrink-0 items-center justify-center">
@@ -260,7 +265,7 @@ export default function Sidebar({
                 {item.count != null && (
                   <span
                     className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                      active ? 'bg-white/20 text-white' : 'bg-[#ECECEC] text-[#737373] dark:bg-[#262626] dark:text-[#A3A3A3]'
+                      active ? 'bg-white/20 text-white' : 'bg-hover-strong text-muted'
                     }`}
                   >
                     {item.count}
@@ -271,27 +276,66 @@ export default function Sidebar({
           )
         })}
         {nav.length === 0 && !collapsed && (
-          <div className="px-3 py-2 text-xs text-[#737373] dark:text-[#A3A3A3]">没有匹配的导航</div>
+          <div className="px-3 py-2 text-xs text-muted">没有匹配的导航</div>
         )}
         {notice && !collapsed && (
-          <div className="anim-fade-in px-3 pt-1 text-xs text-[#737373] dark:text-[#A3A3A3]">{notice}</div>
+          <div className="anim-fade-in px-3 pt-1 text-xs text-muted">{notice}</div>
         )}
       </nav>
 
       {/* Bottom */}
       <div className="flex w-full shrink-0 flex-col gap-3">
         <div className="flex w-full flex-col gap-1">
+          {/* Visual theme (round 15): boardui = original look (default),
+              movexa = warm reskin. Orthogonal to light/dark below. */}
           {!collapsed ? (
-            <div className="relative flex rounded-full bg-[#E8E8E8] p-0.5 dark:bg-[#101010]">
+            <div className="relative flex rounded-full bg-track p-0.5" role="group" aria-label="外观主题">
               <span
-                className={`absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow-sm transition-transform duration-200 ease-out dark:bg-[#2A2A2A] ${
+                className={`absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-thumb shadow-btn transition-transform duration-200 ease-out ${
+                  themeName === 'movexa' ? 'translate-x-full' : 'translate-x-0'
+                }`}
+              />
+              <button
+                onClick={() => onThemeName('boardui')}
+                aria-pressed={themeName === 'boardui'}
+                className={`relative z-10 flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-medium ${
+                  themeName === 'boardui' ? 'text-ink' : 'text-muted'
+                }`}
+              >
+                BoardUI
+              </button>
+              <button
+                onClick={() => onThemeName('movexa')}
+                aria-pressed={themeName === 'movexa'}
+                className={`relative z-10 flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-medium ${
+                  themeName === 'movexa' ? 'text-ink' : 'text-muted'
+                }`}
+              >
+                Movexa
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => onThemeName(themeName === 'movexa' ? 'boardui' : 'movexa')}
+              title={themeName === 'movexa' ? '切换到 BoardUI 外观' : '切换到 Movexa 外观'}
+              className="flex w-full items-center justify-center rounded-nav px-3 py-2 text-sm text-muted hover:bg-hover-strong"
+            >
+              <span className="flex h-4 w-4 items-center justify-center">
+                <Icon name="sparkles" size={17} />
+              </span>
+            </button>
+          )}
+          {!collapsed ? (
+            <div className="relative flex rounded-full bg-track p-0.5">
+              <span
+                className={`absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-thumb shadow-btn transition-transform duration-200 ease-out ${
                   dark ? 'translate-x-full' : 'translate-x-0'
                 }`}
               />
               <button
                 onClick={(e) => dark && onToggleDark({ x: e.clientX, y: e.clientY })}
                 className={`relative z-10 flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-medium ${
-                  !dark ? 'text-[#0A0A0A] dark:text-[#F5F5F5]' : 'text-[#737373] dark:text-[#A3A3A3]'
+                  !dark ? 'text-ink' : 'text-muted'
                 }`}
               >
                 <Icon name="sun" size={14} /> 浅色
@@ -299,7 +343,7 @@ export default function Sidebar({
               <button
                 onClick={(e) => !dark && onToggleDark({ x: e.clientX, y: e.clientY })}
                 className={`relative z-10 flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-medium ${
-                  dark ? 'text-[#0A0A0A] dark:text-[#F5F5F5]' : 'text-[#737373] dark:text-[#A3A3A3]'
+                  dark ? 'text-ink' : 'text-muted'
                 }`}
               >
                 <Icon name="moon" size={14} /> 深色
@@ -309,7 +353,7 @@ export default function Sidebar({
             <button
               onClick={(e) => onToggleDark({ x: e.clientX, y: e.clientY })}
               title={dark ? '切换到浅色' : '切换到深色'}
-              className="flex w-full items-center justify-center rounded-[10px] px-3 py-2 text-sm text-[#737373] hover:bg-[#ECECEC] dark:text-[#A3A3A3] dark:hover:bg-[#262626]"
+              className="flex w-full items-center justify-center rounded-nav px-3 py-2 text-sm text-muted hover:bg-hover-strong"
             >
               <span className="flex h-4 w-4 items-center justify-center">
                 <Icon name={dark ? 'sun' : 'moon'} size={17} />
@@ -325,7 +369,7 @@ export default function Sidebar({
               showNotice('该页面不在 v1 范围')
             }}
             title="支持"
-            className={`flex h-[38px] items-center gap-3 rounded-[10px] px-3 text-sm text-[#737373] hover:bg-[#ECECEC] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#F5F5F5] ${
+            className={`flex h-[38px] items-center gap-3 rounded-nav px-3 text-sm text-muted hover:bg-hover-strong hover:text-muted-hover ${
               collapsed ? 'justify-center px-0' : ''
             }`}
           >
@@ -343,7 +387,7 @@ export default function Sidebar({
               onNavigate('settings')
             }}
             title="设置"
-            className={`flex h-[38px] items-center gap-3 rounded-[10px] px-3 text-sm text-[#737373] hover:bg-[#ECECEC] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#F5F5F5] ${
+            className={`flex h-[38px] items-center gap-3 rounded-nav px-3 text-sm text-muted hover:bg-hover-strong hover:text-muted-hover ${
               collapsed ? 'justify-center px-0' : ''
             }`}
           >
@@ -361,7 +405,7 @@ export default function Sidebar({
             ref={teamBtnRef}
             onClick={() => setTeamMenuOpen((v) => !v)}
             title="Board 团队"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E5E5E5] text-sm font-semibold text-[#737373] hover:bg-[#ECECEC] dark:bg-[#262626] dark:text-[#E5E5E5] dark:hover:bg-[#2A2A2A]"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-skeleton-2 text-sm font-semibold text-muted-soft hover:bg-hover-strong-3"
           >
             B
           </button>
@@ -369,9 +413,9 @@ export default function Sidebar({
           <button
             ref={teamBtnRef}
             onClick={() => setTeamMenuOpen((v) => !v)}
-            className="rounded-[12px] bg-[#EFEFEF] px-3 py-2.5 text-left text-[11px] leading-relaxed text-[#737373] hover:bg-[#E8E8E8] dark:bg-[#202020] dark:text-[#A3A3A3] dark:hover:bg-[#262626]"
+            className="rounded-card bg-team px-3 py-2.5 text-left text-[11px] leading-relaxed text-muted hover:bg-track-2"
           >
-            <div className="font-medium text-[#262626] dark:text-[#E5E5E5]">Board 团队</div>
+            <div className="font-medium text-ink-2">Board 团队</div>
             hi@boardui.com
           </button>
         )}
@@ -382,11 +426,11 @@ export default function Sidebar({
 
   return (
     <>
-      {/* Desktop sidebar — floating card: inset ~12px, rounded-3xl 24px,
+      {/* Desktop sidebar — floating card: inset ~12px, rounded-shell 24px,
           260px wide (60px collapsed), shadow-sidebar token, 300ms width
           transition (original dashboard-sidebar-module). */}
       <aside
-        className={`m-3 hidden shrink-0 overflow-hidden rounded-[24px] border border-[#E7EAEC] bg-[#F7F7F7] shadow-sidebar transition-[width] duration-300 ease-in-out dark:border-[#262626] dark:bg-[#171717] md:block ${
+        className={`m-3 hidden shrink-0 overflow-hidden rounded-shell border border-line-card bg-panel shadow-sidebar transition-[width] duration-300 ease-in-out md:block ${
           collapsed ? 'w-[60px] px-[11px] py-3' : 'w-[260px] p-3'
         }`}
       >
@@ -397,7 +441,7 @@ export default function Sidebar({
           in App, over the shifted main content. */}
       {mobile.mounted && (
         <aside
-          className={`fixed inset-y-3 left-3 z-40 w-[260px] overflow-hidden rounded-[24px] border border-[#E7EAEC] bg-[#F7F7F7] p-3 shadow-sidebar dark:border-[#262626] dark:bg-[#171717] md:hidden ${
+          className={`fixed inset-y-3 left-3 z-40 w-[260px] overflow-hidden rounded-shell border border-line-card bg-panel p-3 shadow-sidebar md:hidden ${
             mobile.visible ? 'anim-mobile-sidebar-in' : 'anim-mobile-sidebar-out'
           }`}
         >

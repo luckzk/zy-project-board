@@ -61,8 +61,8 @@ export function NotificationPopover({
       <div className="flex flex-col gap-3 p-4 pb-1.5">
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-0.5">
-            <h2 className="text-base font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">通知</h2>
-            <p className="text-[13px] text-[#737373] dark:text-[#A3A3A3]">
+            <h2 className="text-base font-medium text-ink">通知</h2>
+            <p className="text-[13px] text-muted">
               {unreadCount === 0 ? '没有未读通知' : `${unreadCount} 条未读`}
             </p>
           </div>
@@ -70,7 +70,7 @@ export function NotificationPopover({
             type="button"
             onClick={onMarkAllRead}
             disabled={unreadCount === 0}
-            className="shrink-0 rounded-[10px] px-2 py-1 text-[13px] text-[#2476FF] hover:bg-[#F7F7F7] disabled:opacity-40 dark:hover:bg-[#262626]"
+            className="shrink-0 rounded-nav px-2 py-1 text-[13px] text-accent hover:bg-hover-bg disabled:opacity-40"
           >
             全部标为已读
           </button>
@@ -78,7 +78,7 @@ export function NotificationPopover({
         <div
           role="tablist"
           aria-label="通知分类"
-          className="flex w-full rounded-full bg-[#F7F7F7] p-0.5 dark:bg-[#262626]"
+          className="flex w-full rounded-full bg-hover-bg p-0.5"
         >
           {TABS.map((t) => (
             <button
@@ -89,27 +89,27 @@ export function NotificationPopover({
               onClick={() => setTab(t.id)}
               className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-1 text-[13px] ${
                 tab === t.id
-                  ? 'bg-white font-medium text-[#0A0A0A] shadow-sm dark:bg-[#2A2A2A] dark:text-[#F5F5F5]'
-                  : 'text-[#737373] dark:text-[#A3A3A3]'
+                  ? 'bg-thumb font-medium text-ink shadow-btn'
+                  : 'text-muted'
               }`}
             >
               {t.label}
-              <span className="inline-flex min-w-5 items-center justify-center rounded-sm bg-[#EBEBEB] px-1 py-px text-[11px] text-[#737373] dark:bg-[#2E2E2E] dark:text-[#A3A3A3]">
+              <span className="inline-flex min-w-5 items-center justify-center rounded-sm bg-chip-line px-1 py-px text-[11px] text-muted">
                 {counts[t.id]}
               </span>
             </button>
           ))}
         </div>
       </div>
-      <div className="bg-white p-1.5 dark:bg-[#202020]">
-        <div className="max-h-[516px] overflow-y-auto overscroll-contain rounded-2xl bg-[#F7F7F7] p-2 dark:bg-[#171717]">
+      <div className="bg-card p-1.5">
+        <div className="max-h-[516px] overflow-y-auto overscroll-contain rounded-block bg-panel p-2">
           {visible.length === 0 ? (
-            <div className="flex min-h-64 flex-col items-center justify-center gap-2 rounded-2xl bg-white px-6 text-center dark:bg-[#202020]">
-              <span className="flex size-11 items-center justify-center rounded-full bg-[#F7F7F7] text-[#737373] dark:bg-[#262626] dark:text-[#A3A3A3]">
+            <div className="flex min-h-64 flex-col items-center justify-center gap-2 rounded-block bg-card px-6 text-center">
+              <span className="flex size-11 items-center justify-center rounded-full bg-hover-bg text-muted">
                 <Icon name="bellOff" size={20} />
               </span>
-              <p className="text-sm font-medium text-[#262626] dark:text-[#E5E5E5]">暂无通知</p>
-              <p className="max-w-64 text-[13px] text-[#737373] dark:text-[#A3A3A3]">
+              <p className="text-sm font-medium text-ink-2">暂无通知</p>
+              <p className="max-w-64 text-[13px] text-muted">
                 有新动态时会显示在这里。
               </p>
             </div>
@@ -124,31 +124,31 @@ export function NotificationPopover({
                   <article
                     key={item.id}
                     onClick={() => select(item)}
-                    className="group/item relative flex cursor-pointer gap-3 rounded-xl bg-white px-3 py-3 dark:bg-[#202020]"
+                    className="group/item relative flex cursor-pointer gap-3 rounded-card bg-card px-3 py-3"
                   >
                     {item.actor_name ? (
                       <InitialsAvatar name={item.actor_name} size={40} />
                     ) : (
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#F7F7F7] text-[#737373] dark:bg-[#262626] dark:text-[#A3A3A3]">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-hover-bg text-muted">
                         <Icon name={item.type === 'system' ? 'megaphone' : 'board'} size={20} />
                       </span>
                     )}
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <div className="flex min-w-0 items-start justify-between gap-3">
-                        <p className="min-w-0 text-sm font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
+                        <p className="min-w-0 text-sm font-medium text-ink">
                           {item.title}
                         </p>
                         <div className="flex shrink-0 items-center gap-2">
-                          <span className="whitespace-nowrap text-xs text-[#A3A3A3] dark:text-[#737373]">
+                          <span className="whitespace-nowrap text-xs text-faint">
                             {formatRelative(item.created_at)}
                           </span>
                           {unread && (
-                            <span className="size-2 rounded-full bg-[#ac4bff]" aria-label="未读" />
+                            <span className="size-2 rounded-full bg-dot" aria-label="未读" />
                           )}
                         </div>
                       </div>
                       {item.description && (
-                        <p className="text-[13px] text-[#737373] dark:text-[#A3A3A3]">
+                        <p className="text-[13px] text-muted">
                           {item.description}
                         </p>
                       )}
@@ -160,7 +160,7 @@ export function NotificationPopover({
                               e.stopPropagation()
                               select(item)
                             }}
-                            className="rounded-[10px] border border-[#E5E5E5] px-3 py-1 text-xs text-[#262626] hover:bg-[#F7F7F7] dark:border-[#2E2E2E] dark:text-[#E5E5E5] dark:hover:bg-[#262626]"
+                            className="rounded-nav border border-line-soft px-3 py-1 text-xs text-ink-2 hover:bg-hover-bg"
                           >
                             查看
                           </button>

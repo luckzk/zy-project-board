@@ -73,7 +73,7 @@ export function HeaderPopover({
     <div
       ref={popRef}
       role="dialog"
-      className={`fixed z-50 overflow-hidden rounded-[14px] border border-[#EBEBEB] bg-white shadow-lg dark:border-[#2E2E2E] dark:bg-[#202020] ${
+      className={`fixed z-50 overflow-hidden rounded-pop border border-line bg-card shadow-pop-2 ${
         closing ? 'anim-pop-out' : 'anim-pop-in'
       }`}
       style={{

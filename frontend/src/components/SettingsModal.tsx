@@ -73,17 +73,17 @@ function loadDeviceId(): string {
 
 /** Notion-style white button: white bg, thin grey border, ~8px radius. */
 const btnWhite =
-  'rounded-lg border border-[#E5E5E5] bg-white px-3 py-1.5 text-[13px] font-semibold text-[#262626] hover:bg-[#F7F7F7] disabled:opacity-50 dark:border-[#2E2E2E] dark:bg-[#262626] dark:text-[#E5E5E5] dark:hover:bg-[#2E2E2E]'
+  'rounded-ctl border border-line-soft bg-btn-white-bg px-3 py-1.5 text-[13px] font-semibold text-ink-2 hover:bg-hover-bg-2 disabled:opacity-50'
 
 const inputCls =
-  'w-[200px] rounded-lg bg-[#EFEFEF] px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:bg-white focus:ring-1 focus:ring-[#2476FF] disabled:text-[#737373] dark:bg-[#262626] dark:text-[#F5F5F5] dark:focus:bg-[#171717] dark:disabled:text-[#A3A3A3]'
+  'w-[200px] rounded-ctl bg-field px-3 py-2 text-sm text-ink outline-none focus:bg-surface focus:ring-1 focus:ring-accent disabled:text-muted'
 
 const selectCls =
-  'w-[200px] rounded-lg bg-[#EFEFEF] px-2 py-2 text-sm text-[#0A0A0A] outline-none dark:bg-[#262626] dark:text-[#F5F5F5]'
+  'w-[200px] rounded-ctl bg-field px-2 py-2 text-sm text-ink outline-none'
 
-/** Notion-style card: #F7F7F7 (light) / #202020 (dark), radius 12px, no border. */
+/** Notion-style card: inset token surface, card radius, no border. */
 function Card({ children }: { children: ReactNode }) {
-  return <div className="rounded-xl bg-[#F7F7F7] p-4 dark:bg-[#202020]">{children}</div>
+  return <div className="rounded-card bg-inset p-4">{children}</div>
 }
 
 /** Row: label left (+ description below) + control right, hairline separators via divide-y. */
@@ -99,9 +99,9 @@ function Row({
   return (
     <div className="flex items-center justify-between gap-4 py-3.5 first:pt-1 last:pb-1">
       <div className="min-w-0">
-        <div className="text-sm font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">{label}</div>
+        <div className="text-sm font-medium text-ink">{label}</div>
         {desc && (
-          <div className="mt-0.5 text-[13px] leading-relaxed text-[#737373] dark:text-[#A3A3A3]">
+          <div className="mt-0.5 text-[13px] leading-relaxed text-muted">
             {desc}
           </div>
         )}
@@ -128,7 +128,7 @@ function NotionToggle({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative h-7 w-14 shrink-0 rounded-full ${checked ? 'bg-[#1660F8]' : 'bg-[#D9D9D9] dark:bg-[#2E2E2E]'}`}
+      className={`relative h-7 w-14 shrink-0 rounded-full ${checked ? 'bg-switch-on' : 'bg-switch-off'}`}
     >
       <span
         className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${
@@ -141,9 +141,9 @@ function NotionToggle({
 
 function EmptyState({ title, desc }: { title: string; desc: string }) {
   return (
-    <div className="rounded-xl bg-[#F7F7F7] px-4 py-10 text-center dark:bg-[#202020]">
-      <div className="text-sm font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">{title}</div>
-      <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-[#737373] dark:text-[#A3A3A3]">
+    <div className="rounded-card bg-inset px-4 py-10 text-center">
+      <div className="text-sm font-medium text-ink">{title}</div>
+      <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-muted">
         {desc}
       </p>
     </div>
@@ -395,20 +395,20 @@ export default function SettingsModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className={`absolute inset-0 bg-black/40 ${visible ? 'anim-fade-in' : 'anim-fade-out'}`}
+        className={`absolute inset-0 bg-black/30 backdrop-blur-[10px] ${visible ? 'anim-fade-in' : 'anim-fade-out'}`}
         onClick={handleClose}
       />
       <div
-        className={`relative flex h-[635px] max-h-[calc(100vh-48px)] w-full max-w-[870px] flex-col overflow-hidden rounded-[16px] bg-white shadow-2xl dark:bg-[#171717] md:flex-row ${
+        className={`relative flex h-[635px] max-h-[calc(100vh-48px)] w-full max-w-[870px] flex-col overflow-hidden rounded-block bg-surface shadow-modal md:flex-row ${
           visible ? 'anim-dialog-in' : 'anim-dialog-out'
         }`}
         role="dialog"
         aria-modal="true"
         aria-label="设置"
       >
-        {/* Left nav — #F7F7F7, ~240px */}
-        <div className="flex shrink-0 flex-col bg-[#F7F7F7] dark:bg-[#121212] md:w-[240px] md:flex-col">
-          <div className="px-4 pb-1 pt-4 text-xs font-medium text-[#737373] dark:text-[#A3A3A3]">
+        {/* Left nav — settings-nav token, ~240px */}
+        <div className="flex shrink-0 flex-col bg-settings-nav md:w-[240px] md:flex-col">
+          <div className="px-4 pb-1 pt-4 text-xs font-medium text-muted">
             Settings
           </div>
           <nav className="flex flex-1 gap-0.5 overflow-x-auto px-2 pb-2 md:flex-col md:overflow-y-auto md:px-2">
@@ -420,16 +420,16 @@ export default function SettingsModal({
               return (
                 <div key={item.id} className="shrink-0">
                   {groupHeading && (
-                    <div className="px-2 pb-1 pt-3 text-xs text-[#A3A3A3] dark:text-[#737373]">
+                    <div className="px-2 pb-1 pt-3 text-xs text-faint">
                       {groupHeading}
                     </div>
                   )}
                   <button
                     onClick={() => setSection(item.id)}
-                    className={`flex h-9 w-full items-center gap-2.5 whitespace-nowrap rounded-lg px-2 text-sm ${
+                    className={`flex h-9 w-full items-center gap-2.5 whitespace-nowrap rounded-ctl px-2 text-sm ${
                       active
-                        ? 'bg-[#EBEBEB] font-medium text-[#0A0A0A] dark:bg-[#262626] dark:text-[#F5F5F5]'
-                        : 'text-[#737373] hover:bg-[#ECECEC] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#F5F5F5]'
+                        ? 'bg-chip font-medium text-ink'
+                        : 'text-muted hover:bg-hover-strong hover:text-muted-hover'
                     }`}
                   >
                     <Icon name={item.icon} size={16} />
@@ -439,7 +439,7 @@ export default function SettingsModal({
               )
             })}
           </nav>
-          <div className="hidden h-8 items-center px-4 text-xs text-[#A3A3A3] dark:text-[#737373] md:flex">
+          <div className="hidden h-8 items-center px-4 text-xs text-faint md:flex">
             {savedFlash && <span className="anim-fade-in">Saved</span>}
           </div>
         </div>
@@ -447,12 +447,12 @@ export default function SettingsModal({
         {/* Right content — white, independently scrollable */}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div className="flex items-center justify-between px-8 pb-2 pt-6">
-            <h2 className="text-lg font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
+            <h2 className="text-lg font-semibold text-ink">
               {SECTION_TITLES[section]}
             </h2>
             <button
               onClick={handleClose}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F7F7F7] text-[#737373] hover:bg-[#EBEBEB] hover:text-[#0A0A0A] dark:bg-[#202020] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#F5F5F5]"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-inset text-muted hover:bg-chip hover:text-ink"
               aria-label="关闭设置"
             >
               <Icon name="close" size={16} />
@@ -464,13 +464,13 @@ export default function SettingsModal({
                 <Card>
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <span className="rounded-full bg-white px-2 py-0.5 text-xs font-medium text-[#737373] dark:bg-[#171717] dark:text-[#A3A3A3]">
+                      <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-muted">
                         目前计划
                       </span>
-                      <div className="mt-2 text-base font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
+                      <div className="mt-2 text-base font-semibold text-ink">
                         个人版 · 自托管
                       </div>
-                      <p className="mt-1 text-[13px] leading-relaxed text-[#737373] dark:text-[#A3A3A3]">
+                      <p className="mt-1 text-[13px] leading-relaxed text-muted">
                         版本 v0.1.0 · 后端{healthText}
                       </p>
                     </div>
@@ -485,12 +485,12 @@ export default function SettingsModal({
                   </div>
                 </Card>
                 <Card>
-                  <div className="divide-y divide-[#EBEBEB] dark:divide-[#2E2E2E]">
+                  <div className="divide-y divide-line">
                     <Row
                       label="使用量"
                       desc={
                         ticketCount == null || userCount == null ? (
-                          <span className="mt-0.5 block h-3.5 w-36 animate-pulse rounded bg-[#EFEFEF] dark:bg-[#262626]" />
+                          <span className="mt-0.5 block h-3.5 w-36 animate-pulse rounded bg-field" />
                         ) : (
                           `${ticketCount} 张票据 · ${userCount} 位用户`
                         )
@@ -503,11 +503,11 @@ export default function SettingsModal({
                     />
                   </div>
                 </Card>
-                <div className="pt-2 text-xs font-medium text-[#737373] dark:text-[#A3A3A3]">
+                <div className="pt-2 text-xs font-medium text-muted">
                   通知
                 </div>
                 <Card>
-                  <div className="divide-y divide-[#EBEBEB] dark:divide-[#2E2E2E]">
+                  <div className="divide-y divide-line">
                     <Row
                       label="关键通知"
                       desc="重要更新与提醒"
@@ -570,42 +570,42 @@ export default function SettingsModal({
                     />
                   </div>
                 </Card>
-                <p className="text-xs leading-relaxed text-[#737373] dark:text-[#A3A3A3]">
+                <p className="text-xs leading-relaxed text-muted">
                   以上通知为本地演示偏好，仅保存在本机浏览器，不会推送到服务器。
                 </p>
                 <div ref={aboutRef}>
                   <Card>
                     <div className="space-y-1.5 text-sm">
                       <div className="flex justify-between gap-4">
-                        <span className="text-[#737373] dark:text-[#A3A3A3]">版本</span>
-                        <span className="text-[#0A0A0A] dark:text-[#F5F5F5]">
+                        <span className="text-muted">版本</span>
+                        <span className="text-ink">
                           zy-project-board v0.1.0
                         </span>
                       </div>
                       <div className="flex justify-between gap-4">
-                        <span className="text-[#737373] dark:text-[#A3A3A3]">后端状态</span>
+                        <span className="text-muted">后端状态</span>
                         <span
                           className={
                             health === 'ok'
-                              ? 'text-[#059669]'
+                              ? 'text-health-ok'
                               : health === 'offline'
-                                ? 'text-[#A50036]'
-                                : 'text-[#737373]'
+                                ? 'text-static-danger'
+                                : 'text-static-muted'
                           }
                         >
                           {healthText}
                         </span>
                       </div>
                       <div className="flex justify-between gap-4">
-                        <span className="shrink-0 text-[#737373] dark:text-[#A3A3A3]">
+                        <span className="shrink-0 text-muted">
                           后端地址
                         </span>
-                        <span className="break-all text-[#0A0A0A] dark:text-[#F5F5F5]">
+                        <span className="break-all text-ink">
                           {API_BASE}
                         </span>
                       </div>
                     </div>
-                    <div className="mt-3 space-y-0.5 border-t border-[#EBEBEB] pt-3 text-xs leading-relaxed text-[#737373] dark:border-[#2E2E2E] dark:text-[#A3A3A3]">
+                    <div className="mt-3 space-y-0.5 border-t border-line pt-3 text-xs leading-relaxed text-muted">
                       <div>用户同步接口文档：docs/user-sync.md</div>
                       <div>AI 使用说明：docs/ai-usage.md</div>
                       <div>AI 入口索引：llms.txt</div>
@@ -620,19 +620,19 @@ export default function SettingsModal({
               <div className="space-y-4">
                 <Card>
                   <div className="flex items-center gap-3 pb-1">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#E5E5E5] text-base font-semibold text-[#737373] dark:bg-[#262626] dark:text-[#E5E5E5]">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-skeleton-2 text-base font-semibold text-muted-soft">
                       {user.name.slice(0, 1).toUpperCase()}
                     </span>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
+                      <div className="truncate text-sm font-semibold text-ink">
                         {user.name}
                       </div>
-                      <div className="truncate text-xs text-[#737373] dark:text-[#A3A3A3]">
+                      <div className="truncate text-xs text-muted">
                         {user.email}
                       </div>
                     </div>
                   </div>
-                  <div className="divide-y divide-[#EBEBEB] dark:divide-[#2E2E2E]">
+                  <div className="divide-y divide-line">
                     <Row
                       label="电子邮箱"
                       desc="邮箱是登录身份，不可修改"
@@ -663,11 +663,11 @@ export default function SettingsModal({
                     />
                   </div>
                   {nameMsg && (
-                    <p className="pt-2 text-xs text-[#737373] dark:text-[#A3A3A3]">{nameMsg}</p>
+                    <p className="pt-2 text-xs text-muted">{nameMsg}</p>
                   )}
                 </Card>
                 <Card>
-                  <div className="divide-y divide-[#EBEBEB] dark:divide-[#2E2E2E]">
+                  <div className="divide-y divide-line">
                     <Row
                       label="修改密码"
                       desc="修改后下次登录请使用新密码"
@@ -686,7 +686,7 @@ export default function SettingsModal({
                         onChange={(e) => setCurrentPw(e.target.value)}
                         placeholder="当前密码"
                         autoComplete="current-password"
-                        className="w-full rounded-lg bg-[#EFEFEF] px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:bg-white focus:ring-1 focus:ring-[#2476FF] dark:bg-[#262626] dark:text-[#F5F5F5] dark:focus:bg-[#171717]"
+                        className="w-full rounded-ctl bg-field px-3 py-2 text-sm text-ink outline-none focus:bg-surface focus:ring-1 focus:ring-accent"
                       />
                       <input
                         type="password"
@@ -694,7 +694,7 @@ export default function SettingsModal({
                         onChange={(e) => setNewPw(e.target.value)}
                         placeholder="新密码（至少 6 位）"
                         autoComplete="new-password"
-                        className="w-full rounded-lg bg-[#EFEFEF] px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:bg-white focus:ring-1 focus:ring-[#2476FF] dark:bg-[#262626] dark:text-[#F5F5F5] dark:focus:bg-[#171717]"
+                        className="w-full rounded-ctl bg-field px-3 py-2 text-sm text-ink outline-none focus:bg-surface focus:ring-1 focus:ring-accent"
                       />
                       <input
                         type="password"
@@ -702,7 +702,7 @@ export default function SettingsModal({
                         onChange={(e) => setConfirmPw(e.target.value)}
                         placeholder="再次输入新密码"
                         autoComplete="new-password"
-                        className="w-full rounded-lg bg-[#EFEFEF] px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:bg-white focus:ring-1 focus:ring-[#2476FF] dark:bg-[#262626] dark:text-[#F5F5F5] dark:focus:bg-[#171717]"
+                        className="w-full rounded-ctl bg-field px-3 py-2 text-sm text-ink outline-none focus:bg-surface focus:ring-1 focus:ring-accent"
                       />
                       <div>
                         <button
@@ -713,7 +713,7 @@ export default function SettingsModal({
                           确认修改
                         </button>
                         {pwMsg && (
-                          <p className="mt-1 text-xs text-[#737373] dark:text-[#A3A3A3]">
+                          <p className="mt-1 text-xs text-muted">
                             {pwMsg}
                           </p>
                         )}
@@ -722,7 +722,7 @@ export default function SettingsModal({
                   )}
                 </Card>
                 <Card>
-                  <div className="divide-y divide-[#EBEBEB] dark:divide-[#2E2E2E]">
+                  <div className="divide-y divide-line">
                     <Row
                       label="公开资料"
                       desc="允许其他人在看板上看到你的名字与头像"
@@ -742,7 +742,7 @@ export default function SettingsModal({
                       label="设备 ID"
                       desc="本浏览器的唯一标识"
                       control={
-                        <span className="font-mono text-[13px] text-[#737373] dark:text-[#A3A3A3]">
+                        <span className="font-mono text-[13px] text-muted">
                           {deviceId}
                         </span>
                       }
@@ -764,14 +764,14 @@ export default function SettingsModal({
             {section === 'appearance' && (
               <div className="space-y-4">
                 <Card>
-                  <div className="divide-y divide-[#EBEBEB] dark:divide-[#2E2E2E]">
+                  <div className="divide-y divide-line">
                     <Row
                       label="主题"
                       desc="浅色 / 深色，与侧边栏切换同步"
                       control={
-                        <span className="relative flex w-56 rounded-full bg-[#E8E8E8] p-0.5 dark:bg-[#101010]">
+                        <span className="relative flex w-56 rounded-full bg-track p-0.5">
                           <span
-                            className={`absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow-sm transition-transform duration-200 ease-out dark:bg-[#2A2A2A] ${
+                            className={`absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-thumb shadow-btn transition-transform duration-200 ease-out ${
                               dark ? 'translate-x-full' : 'translate-x-0'
                             }`}
                           />
@@ -779,8 +779,8 @@ export default function SettingsModal({
                             onClick={(e) => dark && onToggleDark({ x: e.clientX, y: e.clientY })}
                             className={`relative z-10 flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-medium ${
                               !dark
-                                ? 'text-[#0A0A0A] dark:text-[#F5F5F5]'
-                                : 'text-[#737373] dark:text-[#A3A3A3]'
+                                ? 'text-ink'
+                                : 'text-muted'
                             }`}
                           >
                             <Icon name="sun" size={14} /> 浅色
@@ -789,8 +789,8 @@ export default function SettingsModal({
                             onClick={(e) => !dark && onToggleDark({ x: e.clientX, y: e.clientY })}
                             className={`relative z-10 flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-medium ${
                               dark
-                                ? 'text-[#0A0A0A] dark:text-[#F5F5F5]'
-                                : 'text-[#737373] dark:text-[#A3A3A3]'
+                                ? 'text-ink'
+                                : 'text-muted'
                             }`}
                           >
                             <Icon name="moon" size={14} /> 深色
@@ -801,7 +801,7 @@ export default function SettingsModal({
                   </div>
                 </Card>
                 <Card>
-                  <div className="divide-y divide-[#EBEBEB] dark:divide-[#2E2E2E]">
+                  <div className="divide-y divide-line">
                     <Row
                       label="看板默认排序"
                       desc="下次打开看板时使用此排序"
@@ -862,18 +862,18 @@ export default function SettingsModal({
               <div className="space-y-4">
                 <Card>
                   <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#737373] dark:bg-[#171717] dark:text-[#A3A3A3]">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-ctl bg-surface text-muted">
                       <Icon name="layout" size={20} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 text-sm font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
+                      <div className="flex items-center gap-2 text-sm font-medium text-ink">
                         zy-project-board MCP
                         <span
-                          className="h-2 w-2 rounded-full bg-[#16A34A]"
+                          className="h-2 w-2 rounded-full bg-success-dot"
                           title="已启用"
                         />
                       </div>
-                      <div className="mt-0.5 text-[13px] text-[#737373] dark:text-[#A3A3A3]">
+                      <div className="mt-0.5 text-[13px] text-muted">
                         10 tools enabled · 通过 MCP 协议访问看板 API
                       </div>
                     </div>
@@ -882,23 +882,23 @@ export default function SettingsModal({
                     </button>
                   </div>
                   {showTools && (
-                    <div className="mt-3 border-t border-[#EBEBEB] pt-3 dark:border-[#2E2E2E]">
+                    <div className="mt-3 border-t border-line pt-3">
                       {MCP_TOOLS.map((t) => (
                         <div
                           key={t.name}
                           className="flex items-baseline justify-between gap-3 py-1 text-[13px]"
                         >
-                          <code className="font-mono text-[#262626] dark:text-[#E5E5E5]">
+                          <code className="font-mono text-ink-2">
                             {t.name}
                           </code>
-                          <span className="text-[#737373] dark:text-[#A3A3A3]">{t.desc}</span>
+                          <span className="text-muted">{t.desc}</span>
                         </div>
                       ))}
                     </div>
                   )}
                 </Card>
                 <Card>
-                  <div className="divide-y divide-[#EBEBEB] dark:divide-[#2E2E2E]">
+                  <div className="divide-y divide-line">
                     <Row
                       label="认证"
                       desc="本地偏好；实际认证由服务器强制执行（X-API-Key 或登录后的 JWT）"
@@ -918,16 +918,16 @@ export default function SettingsModal({
                 </Card>
                 <button
                   onClick={() => setShowNewServer((v) => !v)}
-                  className="w-full rounded-xl border border-dashed border-[#D9D9D9] px-4 py-3 text-left text-sm font-medium text-[#262626] hover:bg-[#F7F7F7] dark:border-[#2E2E2E] dark:text-[#E5E5E5] dark:hover:bg-[#202020]"
+                  className="w-full rounded-card border border-dashed border-line-strong-2 px-4 py-3 text-left text-sm font-medium text-ink-2 hover:bg-inset"
                 >
                   + 新的 MCP 服务器
                 </button>
                 {showNewServer && (
-                  <p className="text-xs leading-relaxed text-[#737373] dark:text-[#A3A3A3]">
+                  <p className="text-xs leading-relaxed text-muted">
                     配置方法见 docs/ai-usage.md（仓库内文档）；暂不支持在界面内新建服务器。
                   </p>
                 )}
-                <div className="pt-2 text-xs font-medium text-[#737373] dark:text-[#A3A3A3]">
+                <div className="pt-2 text-xs font-medium text-muted">
                   团队 MCP 服务器
                 </div>
                 <EmptyState
@@ -941,15 +941,15 @@ export default function SettingsModal({
               <div className="space-y-4">
                 <Card>
                   <div className="py-6 text-center">
-                    <div className="text-sm font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
+                    <div className="text-sm font-medium text-ink">
                       暂无文件存储
                     </div>
-                    <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-[#737373] dark:text-[#A3A3A3]">
+                    <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-muted">
                       v1 不包含文件存储：看板只保存票据、评论与用户数据，不上传文件。
                     </p>
-                    <p className="mt-3 text-xs text-[#737373] dark:text-[#A3A3A3]">
+                    <p className="mt-3 text-xs text-muted">
                       {ticketCount == null || userCount == null ? (
-                        <span className="mx-auto block h-3 w-44 animate-pulse rounded bg-[#EFEFEF] dark:bg-[#262626]" />
+                        <span className="mx-auto block h-3 w-44 animate-pulse rounded bg-field" />
                       ) : (
                         `当前共 ${ticketCount} 张票据 · ${userCount} 位用户`
                       )}

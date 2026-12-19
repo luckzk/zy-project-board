@@ -96,17 +96,17 @@ export function Menu({ open, onClose, anchorRef, width = 220, align = 'left', it
     <div
       ref={menuRef}
       role="menu"
-      className="anim-pop-in fixed rounded-[14px] border border-[#EBEBEB] bg-white p-1 shadow-[0_8px_30px_rgba(10,10,0,0.12)] dark:border-[#2E2E2E] dark:bg-[#1F1F1F] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)]"
+      className="anim-pop-in fixed rounded-pop border border-line bg-popover p-1 shadow-pop"
       style={{ top: pos.top, left: pos.left, width, zIndex, maxHeight: 320, overflowY: 'auto' }}
     >
       {loading ? (
         <div className="p-1" aria-hidden>
           {[0, 1, 2].map((i) => (
             <div key={i} className="flex items-center gap-2 px-2 py-1.5">
-              <span className="h-8 w-8 shrink-0 animate-pulse rounded-full bg-[#EFEFEF] dark:bg-[#262626]" />
+              <span className="h-8 w-8 shrink-0 animate-pulse rounded-full bg-field" />
               <span className="min-w-0 flex-1">
-                <span className="block h-3.5 w-24 animate-pulse rounded bg-[#EFEFEF] dark:bg-[#262626]" />
-                <span className="mt-1 block h-3 w-32 animate-pulse rounded bg-[#EFEFEF] dark:bg-[#262626]" />
+                <span className="block h-3.5 w-24 animate-pulse rounded bg-field" />
+                <span className="mt-1 block h-3 w-32 animate-pulse rounded bg-field" />
               </span>
             </div>
           ))}
@@ -120,7 +120,7 @@ export function Menu({ open, onClose, anchorRef, width = 220, align = 'left', it
           return (
             <div key={item.id}>
               {groupLabel && (
-                <div className="px-2 pt-2 pb-1 text-[11px] font-medium text-[#737373] dark:text-[#A3A3A3]">{groupLabel}</div>
+                <div className="px-2 pt-2 pb-1 text-[11px] font-medium text-muted">{groupLabel}</div>
               )}
               <button
                 type="button"
@@ -130,16 +130,16 @@ export function Menu({ open, onClose, anchorRef, width = 220, align = 'left', it
                   item.onSelect()
                   if (!item.keepOpen) onClose()
                 }}
-                className={`flex w-full items-center gap-2 rounded-[10px] px-2 py-1.5 text-left text-[13px] transition-colors ${
-                  item.danger ? 'text-[#DC2626] hover:bg-[#FEF2F2] dark:text-[#F87171] dark:hover:bg-[#2A1A1A]' : 'text-[#171717] hover:bg-[#F7F7F7] dark:text-[#EDEDED] dark:hover:bg-[#262626]'
+                className={`flex w-full items-center gap-2 rounded-nav px-2 py-1.5 text-left text-[13px] transition-colors ${
+                  item.danger ? 'text-danger-2-ink hover:bg-alert-bg-2' : 'text-ink-soft hover:bg-hover-bg'
                 } ${item.disabled ? 'pointer-events-none opacity-40' : ''}`}
               >
                 {item.checked !== undefined && (
                   <span
                     className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border ${
                       item.checked
-                        ? 'border-transparent bg-[#171717] text-white dark:bg-white dark:text-black'
-                        : 'border-[#D9D9D9] dark:border-[#3D3D3D]'
+                        ? 'border-transparent bg-check-bg text-check-ink'
+                        : 'border-line-strong'
                     }`}
                   >
                     {item.checked && <Icon name="check" className="h-3 w-3" />}
@@ -150,9 +150,9 @@ export function Menu({ open, onClose, anchorRef, width = 220, align = 'left', it
                     <Avatar user={item.avatarUser} size={18} />
                   </span>
                 )}
-                {item.icon && <span className="flex shrink-0 items-center text-[#8A8A8A] dark:text-[#A3A3A3]">{item.icon}</span>}
+                {item.icon && <span className="flex shrink-0 items-center text-faint-2">{item.icon}</span>}
                 <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                {item.selected && <Icon name="check" className="h-4 w-4 shrink-0 text-[#171717] dark:text-white" />}
+                {item.selected && <Icon name="check" className="h-4 w-4 shrink-0 text-ink-check" />}
               </button>
             </div>
           )

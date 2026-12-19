@@ -55,7 +55,7 @@ function DrawerField({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="-m-1 flex items-center gap-2 rounded-md p-1 text-sm font-medium text-[#0A0A0A] hover:bg-[#F7F7F7] disabled:opacity-50 dark:text-[#F5F5F5] dark:hover:bg-[#262626]"
+      className="-m-1 flex items-center gap-2 rounded-sm2 p-1 text-sm font-medium text-ink hover:bg-hover-bg disabled:opacity-50"
     >
       {children}
     </button>
@@ -597,7 +597,7 @@ export default function TicketDrawer({
   const statusMenuItems: MenuItemDef[] = (Object.keys(STATUS_LABELS) as TicketStatus[]).map((s) => ({
     id: s,
     label: STATUS_LABELS[s],
-    icon: <StatusIcon status={s} className="text-[#8A8A8A] dark:text-[#A3A3A3]" />,
+    icon: <StatusIcon status={s} className="text-faint-2" />,
     selected: ticket?.status === s,
     onSelect: () => void patch({ status: s }),
   }))
@@ -637,7 +637,7 @@ export default function TicketDrawer({
           colour and no fade: no colour change, no flash. */}
       <div className="absolute inset-0" onClick={handleClose} />
       {/* Genie root: the positioned panel slot (original Modal: h-full
-          w-full max-w-[609px] inside a p-3 overlay, rounded-3xl). Inside
+          w-full max-w-[609px] inside a p-3 overlay, rounded-shell). Inside
           it the shadow, the live surface and the warp bands — the bands
           clone the surface and warp it toward the bottom-right corner
           while the live surface stays hidden, so content is present from
@@ -649,9 +649,9 @@ export default function TicketDrawer({
       >
         <div ref={shadowRef} aria-hidden className="genie-shadow" />
         <div ref={surfaceRef} className="genie-surface">
-          <aside className="flex h-full w-full flex-col overflow-hidden rounded-[24px] bg-white dark:bg-[#171717]">
+          <aside className="flex h-full w-full flex-col overflow-hidden rounded-shell bg-surface">
         <div className="flex items-center gap-1 px-6 pb-5 pt-6">
-          <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-[#737373] dark:text-[#A3A3A3]">
+          <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-muted">
             BoardUI 设计任务 <span className="mx-0.5">›</span> {ticket ? ticket.code : '…'}
             {ticket?.category ? (
               <>
@@ -668,8 +668,8 @@ export default function TicketDrawer({
           <button
             onClick={() => ticket && void patch({ is_favorite: !ticket.is_favorite })}
             disabled={!ticket || saving}
-            className={`flex h-8 w-8 items-center justify-center rounded-lg hover:bg-[#F7F7F7] disabled:opacity-50 dark:hover:bg-[#262626] ${
-              ticket?.is_favorite ? 'text-amber-500' : 'text-[#737373]'
+            className={`flex h-8 w-8 items-center justify-center rounded-ctl hover:bg-hover-bg disabled:opacity-50 ${
+              ticket?.is_favorite ? 'text-amber-500' : 'text-static-muted'
             }`}
             aria-label="收藏"
           >
@@ -680,7 +680,7 @@ export default function TicketDrawer({
               onClick={() =>
                 void copyText(`${window.location.origin}/#ticket=${ticket?.code ?? ''}`, 'link')
               }
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#737373] hover:bg-[#F7F7F7] dark:hover:bg-[#262626]"
+              className="flex h-8 w-8 items-center justify-center rounded-ctl text-static-muted hover:bg-hover-bg"
               aria-label="复制链接"
             >
               <Icon name="link" size={17} />
@@ -689,7 +689,7 @@ export default function TicketDrawer({
           <span className="relative">
             <button
               onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#EBEBEB] bg-white text-[#737373] shadow-xs hover:bg-[#F7F7F7] dark:border-[#2E2E2E] dark:bg-[#202020] dark:hover:bg-[#262626]"
+              className="flex h-8 w-8 items-center justify-center rounded-ctl border border-line bg-card text-static-muted shadow-ctl hover:bg-hover-bg"
               aria-label="更多操作"
             >
               <Icon name="dots" size={18} />
@@ -697,7 +697,7 @@ export default function TicketDrawer({
             {menuOpen && ticket && (
               <>
                 <span className="fixed inset-0 z-10" onClick={closeMenu} />
-                <span className={`absolute right-0 top-8 z-20 w-[220px] overflow-hidden rounded-[14px] border border-[#E5E5E5] bg-white p-1 shadow-lg dark:border-[#2E2E2E] dark:bg-[#202020] ${
+                <span className={`absolute right-0 top-8 z-20 w-[220px] overflow-hidden rounded-pop border border-line-soft bg-card p-1 shadow-pop-2 ${
                   menuClosing ? 'anim-pop-out' : 'anim-pop-in'
                 }`}>
                   <button
@@ -705,7 +705,7 @@ export default function TicketDrawer({
                       closeMenu()
                       setEditing(true)
                     }}
-                    className="block w-full rounded-[10px] px-2 py-1.5 text-left text-[13px] text-[#262626] hover:bg-[#F7F7F7] dark:text-[#E5E5E5] dark:hover:bg-[#262626]"
+                    className="block w-full rounded-nav px-2 py-1.5 text-left text-[13px] text-ink-2 hover:bg-hover-bg"
                   >
                     编辑描述
                   </button>
@@ -714,7 +714,7 @@ export default function TicketDrawer({
                       closeMenu()
                       void copyText(ticket.code, 'id')
                     }}
-                    className="block w-full rounded-[10px] px-2 py-1.5 text-left text-[13px] text-[#262626] hover:bg-[#F7F7F7] dark:text-[#E5E5E5] dark:hover:bg-[#262626]"
+                    className="block w-full rounded-nav px-2 py-1.5 text-left text-[13px] text-ink-2 hover:bg-hover-bg"
                   >
                     复制票据 ID
                   </button>
@@ -723,7 +723,7 @@ export default function TicketDrawer({
                       closeMenu()
                       void patch({ status: ticket.status === 'done' ? 'todo' : 'done' })
                     }}
-                    className="block w-full rounded-[10px] px-2 py-1.5 text-left text-[13px] text-[#262626] hover:bg-[#F7F7F7] dark:text-[#E5E5E5] dark:hover:bg-[#262626]"
+                    className="block w-full rounded-nav px-2 py-1.5 text-left text-[13px] text-ink-2 hover:bg-hover-bg"
                   >
                     {ticket.status === 'done' ? '重新打开' : '标记为已完成'}
                   </button>
@@ -732,7 +732,7 @@ export default function TicketDrawer({
                       closeMenu()
                       setConfirmDelete(true)
                     }}
-                    className="block w-full rounded-[10px] px-2 py-1.5 text-left text-[13px] text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
+                    className="block w-full rounded-nav px-2 py-1.5 text-left text-[13px] text-red-600 hover:bg-alert-bg"
                   >
                     删除票据
                   </button>
@@ -742,25 +742,25 @@ export default function TicketDrawer({
           </span>
           <button
             onClick={handleClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F7F7F7] text-[#737373] hover:bg-[#EBEBEB] dark:bg-[#262626] dark:hover:bg-[#2E2E2E]"
+            className="flex h-8 w-8 items-center justify-center rounded-ctl bg-hover-bg text-static-muted hover:bg-chip-line"
             aria-label="关闭"
           >
             <Icon name="close" size={18} />
           </button>
         </div>
         {confirmDelete && ticket && (
-          <div className="flex items-center gap-2 bg-red-50 px-6 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+          <div className="flex items-center gap-2 bg-alert-bg px-6 py-2 text-sm text-alert-ink">
             <span className="flex-1">确定删除这张票吗？</span>
             <button
               onClick={() => void deleteTicket()}
               disabled={saving}
-              className="rounded-lg bg-red-600 px-3 py-1 text-white disabled:opacity-50"
+              className="rounded-ctl bg-red-600 px-3 py-1 text-white disabled:opacity-50"
             >
               确认删除
             </button>
             <button
               onClick={() => setConfirmDelete(false)}
-              className="rounded-lg border border-[#E5E5E5] px-3 py-1 dark:border-[#2E2E2E] dark:text-[#E5E5E5]"
+              className="rounded-ctl border border-line-soft px-3 py-1 text-inherit-ink"
             >
               取消
             </button>
@@ -775,7 +775,7 @@ export default function TicketDrawer({
           >
             <div className="flex min-h-full flex-col gap-5 px-6 py-5">
               {error && (
-                <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+                <div className="rounded-ctl bg-alert-bg px-3 py-2 text-sm text-alert-ink">
                   {error}
                 </div>
               )}
@@ -790,8 +790,8 @@ export default function TicketDrawer({
                   before the field existed carry NULL — never invented). */}
               <div className="flex flex-col gap-3">
                 {ticket.created_by ? (
-                  <div className="flex items-center gap-2 text-sm font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
-                    <span className="text-[#737373] dark:text-[#A3A3A3]">Created by</span>
+                  <div className="flex items-center gap-2 text-sm font-medium text-ink">
+                    <span className="text-muted">Created by</span>
                     <InitialsAvatar name={ticket.created_by} size={18} />
                     <span>{ticket.created_by}</span>
                   </div>
@@ -801,12 +801,12 @@ export default function TicketDrawer({
                     <input
                       value={editTitle}
                       onChange={(e) => setEditTitle(e.target.value)}
-                      className="w-full rounded-lg border border-[#E5E5E5] px-3 py-2 text-base font-medium outline-none focus:border-[#2476FF] dark:border-[#2E2E2E] dark:bg-[#202020] dark:text-[#F5F5F5]"
+                      className="w-full rounded-ctl border border-line-soft px-3 py-2 text-base font-medium outline-none focus:border-accent bg-card text-ink"
                     />
                     {titleError && <p className="mt-1 text-xs text-red-600">{titleError}</p>}
                   </div>
                 ) : (
-                  <h2 className="wrap-anywhere text-base font-medium leading-[22px] text-[#0A0A0A] dark:text-[#F5F5F5]">
+                  <h2 className="wrap-anywhere text-base font-medium leading-[22px] text-ink">
                     {ticket.title}
                   </h2>
                 )}
@@ -820,7 +820,7 @@ export default function TicketDrawer({
                       onDrop={descPaste.onDrop}
                       onDragOver={descPaste.onDragOver}
                       rows={5}
-                      className="w-full rounded-lg border border-[#E5E5E5] px-3 py-2 text-sm outline-none focus:border-[#2476FF] dark:border-[#2E2E2E] dark:bg-[#202020] dark:text-[#F5F5F5]"
+                      className="w-full rounded-ctl border border-line-soft px-3 py-2 text-sm outline-none focus:border-accent bg-card text-ink"
                     />
                     <ImageUploadBar
                       uploading={descPaste.uploading}
@@ -834,7 +834,7 @@ export default function TicketDrawer({
                       <button
                         onClick={saveEdits}
                         disabled={saving}
-                        className="rounded-lg bg-[linear-gradient(180deg,#2678FF,#1F6EFF)] px-3 py-1.5 text-sm font-medium text-white hover:brightness-95 disabled:opacity-50"
+                        className="rounded-btn-sm btn-primary px-3 py-1.5 text-sm font-medium hover:brightness-95 disabled:opacity-50"
                       >
                         保存
                       </button>
@@ -845,14 +845,14 @@ export default function TicketDrawer({
                           setEditDesc(ticket.description)
                           setTitleError('')
                         }}
-                        className="rounded-lg border border-[#E5E5E5] px-3 py-1.5 text-sm dark:border-[#2E2E2E] dark:text-[#E5E5E5]"
+                        className="rounded-ctl border border-line-soft px-3 py-1.5 text-sm text-inherit-ink"
                       >
                         取消
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <div className="whitespace-pre-wrap text-sm leading-5 text-[#737373] dark:text-[#A3A3A3]">
+                  <div className="whitespace-pre-wrap text-sm leading-5 text-muted">
                     {ticket.description ? (
                       <RichText text={ticket.description} />
                     ) : (
@@ -867,17 +867,17 @@ export default function TicketDrawer({
                   category input (kept, per the user) rides along as a
                   fifth inline value. */}
               <div className="flex items-start gap-5">
-                <span className="w-[70px] shrink-0 pt-0.5 text-sm font-medium text-[#737373] dark:text-[#A3A3A3]">
+                <span className="w-[70px] shrink-0 pt-0.5 text-sm font-medium text-muted">
                   Properties
                 </span>
                 <div className="flex min-w-0 flex-1 flex-wrap gap-x-5 gap-y-3">
                   <DrawerField anchorRef={statusBtnRef} disabled={saving} onClick={toggleFieldMenu('status')}>
-                    <StatusIcon status={ticket.status} className="shrink-0 text-[#8A8A8A] dark:text-[#A3A3A3]" />
+                    <StatusIcon status={ticket.status} className="shrink-0 text-faint-2" />
                     <span className="truncate">{STATUS_LABELS[ticket.status]}</span>
                   </DrawerField>
                   <Menu open={openFieldMenu === 'status'} onClose={() => setOpenFieldMenu(null)} anchorRef={statusBtnRef} width={220} items={statusMenuItems} />
                   <DrawerField anchorRef={priorityBtnRef} disabled={saving} onClick={toggleFieldMenu('priority')}>
-                    <span className={`rounded-md px-[7px] py-0.5 text-[11px] font-medium transition-colors duration-150 ${PRIORITY_BADGE[ticket.priority]}`}>
+                    <span className={`rounded-sm2 px-[7px] py-0.5 text-[11px] font-medium transition-colors duration-150 ${PRIORITY_BADGE[ticket.priority]}`}>
                       {PRIORITY_LABELS[ticket.priority]}
                     </span>
                   </DrawerField>
@@ -888,19 +888,19 @@ export default function TicketDrawer({
                         <AvatarStack users={assignees} size={18} />
                         <span className="truncate">{assignees[0].name}</span>
                         {assignees.length > 1 && (
-                          <span className="text-[#737373] dark:text-[#A3A3A3]">+{assignees.length - 1}</span>
+                          <span className="text-muted">+{assignees.length - 1}</span>
                         )}
                       </>
                     ) : (
                       <>
-                        <Icon name="user" size={16} className="shrink-0 text-[#A3A3A3]" />
-                        <span className="text-[#A3A3A3]">Assignee</span>
+                        <Icon name="user" size={16} className="shrink-0 text-static-faint" />
+                        <span className="text-static-faint">Assignee</span>
                       </>
                     )}
                   </DrawerField>
                   <Menu open={openFieldMenu === 'assignee'} onClose={() => setOpenFieldMenu(null)} anchorRef={assigneeBtnRef} width={220} items={assigneeMenuItems} />
                   <DrawerField anchorRef={projectBtnRef} disabled={saving} onClick={toggleFieldMenu('project')}>
-                    <Icon name="folder" size={16} className="shrink-0 text-[#8A8A8A] dark:text-[#A3A3A3]" />
+                    <Icon name="folder" size={16} className="shrink-0 text-faint-2" />
                     <span className="truncate">{project?.name ?? '—'}</span>
                   </DrawerField>
                   <Menu open={openFieldMenu === 'project'} onClose={() => setOpenFieldMenu(null)} anchorRef={projectBtnRef} width={220} items={projectMenuItems} />
@@ -916,7 +916,7 @@ export default function TicketDrawer({
                     }}
                     placeholder="例如：座席切换"
                     aria-label="分类"
-                    className="w-32 min-w-0 rounded-md bg-transparent px-1 py-0.5 text-sm font-medium text-[#0A0A0A] outline-none placeholder:text-[#A3A3A3] hover:bg-[#F7F7F7] focus:bg-white focus:ring-1 focus:ring-[#E5E5E5] dark:text-[#F5F5F5] dark:hover:bg-[#262626] dark:focus:bg-[#202020] dark:focus:ring-[#2E2E2E]"
+                    className="w-32 min-w-0 rounded-sm2 bg-transparent px-1 py-0.5 text-sm font-medium text-ink outline-none placeholder:text-static-faint hover:bg-hover-bg focus:bg-card focus:ring-1 focus:ring-line-soft"
                   />
                 </div>
               </div>
@@ -940,7 +940,7 @@ export default function TicketDrawer({
                   the logged-in account. */}
               </div>
               <section aria-label="Comments" className="mt-auto flex flex-col gap-2.5">
-                <span className="text-xs text-[#737373] dark:text-[#A3A3A3]">
+                <span className="text-xs text-muted">
                   评论（{comments.length}）
                 </span>
                 <div className="flex flex-col gap-3">
@@ -952,7 +952,7 @@ export default function TicketDrawer({
                         {!isLast && (
                           <span
                             aria-hidden
-                            className="absolute -bottom-3 left-[11.5px] top-9 w-px bg-[#EBEBEB] dark:bg-[#262626]"
+                            className="absolute -bottom-3 left-[11.5px] top-9 w-px bg-chip"
                           />
                         )}
                         {author ? (
@@ -964,13 +964,13 @@ export default function TicketDrawer({
                           <InitialsAvatar name={c.author_name} size={24} />
                         )}
                         <div className="min-w-0 flex-1">
-                          <div className="text-xs font-medium text-[#262626] dark:text-[#E5E5E5]">
+                          <div className="text-xs font-medium text-ink-2">
                             {c.author_name}
-                            <span className="ml-2 text-[13px] font-normal text-[#A3A3A3]">
+                            <span className="ml-2 text-[13px] font-normal text-static-faint">
                               {formatRelative(c.created_at)}
                             </span>
                           </div>
-                          <div className="mt-0.5 whitespace-pre-wrap text-sm text-[#262626] dark:text-[#E5E5E5]">
+                          <div className="mt-0.5 whitespace-pre-wrap text-sm text-ink-2">
                             <RichText text={c.body} />
                           </div>
                         </div>
@@ -979,12 +979,12 @@ export default function TicketDrawer({
                   })}
                   {commentsLoading && comments.length === 0 ? (
                     <div className="flex flex-col gap-3" aria-hidden>
-                      <div className="h-9 animate-pulse rounded-lg bg-[#EFEFEF] dark:bg-[#262626]" />
-                      <div className="h-9 w-2/3 animate-pulse rounded-lg bg-[#EFEFEF] dark:bg-[#262626]" />
+                      <div className="h-9 animate-pulse rounded-ctl bg-field" />
+                      <div className="h-9 w-2/3 animate-pulse rounded-ctl bg-field" />
                     </div>
                   ) : (
                     comments.length === 0 && (
-                      <p className="text-sm text-[#737373]">暂无评论，来写第一条吧。</p>
+                      <p className="text-sm text-static-muted">暂无评论，来写第一条吧。</p>
                     )
                   )}
                 </div>
@@ -999,12 +999,12 @@ export default function TicketDrawer({
                     rows={1}
                     maxLength={2000}
                     placeholder="写下评论…"
-                    className="h-[72px] w-full resize-none rounded-xl bg-[#F7F7F7] px-3 pb-10 pt-3 text-sm outline-none dark:bg-[#202020] dark:text-[#F5F5F5]"
+                    className="h-[72px] w-full resize-none rounded-card bg-inset px-3 pb-10 pt-3 text-sm outline-none text-ink"
                   />
                   <button
                     onClick={() => void publishComment()}
                     disabled={!commentBody.trim() || saving || !currentUser}
-                    className="absolute bottom-2 end-2 flex size-6 items-center justify-center rounded-full bg-[linear-gradient(180deg,#2678FF,#1F6EFF)] text-white hover:brightness-95 disabled:opacity-40"
+                    className="absolute bottom-2 end-2 flex size-6 items-center justify-center rounded-full btn-primary hover:brightness-95 disabled:opacity-40"
                     aria-label="发送评论"
                   >
                     <Icon name="arrowUp" size={14} />
@@ -1029,12 +1029,12 @@ export default function TicketDrawer({
             // id: grey pulse blocks keep the panel from flashing blank
             // white while the fetch resolves.
             <div className="flex flex-col gap-5" aria-hidden>
-              <div className="h-7 w-3/4 animate-pulse rounded-lg bg-[#EFEFEF] dark:bg-[#262626]" />
-              <div className="h-6 w-full animate-pulse rounded-lg bg-[#EFEFEF] dark:bg-[#262626]" />
-              <div className="h-44 animate-pulse rounded-xl bg-[#EFEFEF] dark:bg-[#262626]" />
+              <div className="h-7 w-3/4 animate-pulse rounded-ctl bg-field" />
+              <div className="h-6 w-full animate-pulse rounded-ctl bg-field" />
+              <div className="h-44 animate-pulse rounded-card bg-field" />
               <div className="flex flex-col gap-3">
-                <div className="h-9 animate-pulse rounded-lg bg-[#EFEFEF] dark:bg-[#262626]" />
-                <div className="h-9 w-2/3 animate-pulse rounded-lg bg-[#EFEFEF] dark:bg-[#262626]" />
+                <div className="h-9 animate-pulse rounded-ctl bg-field" />
+                <div className="h-9 w-2/3 animate-pulse rounded-ctl bg-field" />
               </div>
             </div>
           )}
@@ -1047,7 +1047,7 @@ export default function TicketDrawer({
           <div ref={fadeRef} aria-hidden className="pointer-events-none absolute inset-0 z-10 opacity-0">
             <div className="absolute inset-0 backdrop-blur-[1px]" />
             <div className="absolute inset-x-0 top-0 h-4 backdrop-blur-[4px]" />
-            <div className="absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-white to-transparent dark:from-[#171717]" />
+            <div className="absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-surface to-transparent" />
           </div>
         </div>
           </aside>

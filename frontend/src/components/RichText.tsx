@@ -21,7 +21,7 @@ export default function RichText({ text }: { text: string }) {
               src={resolveUploadUrl(s.url)}
               alt={s.alt || '图片'}
               loading="lazy"
-              className="max-w-full rounded-lg border border-[#E5E5E5] dark:border-[#2E2E2E]"
+              className="max-w-full rounded-ctl border border-line-soft"
             />
           </a>
         ) : (

@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>项目板模板 — zy-project-board</title>
+    <script>
+      // Apply the saved visual theme + light/dark before first paint so
+      // a movexa/dark user never flashes the default boardui light look.
+      try {
+        if (localStorage.getItem('zy-board-theme-name') === 'movexa')
+          document.documentElement.dataset.theme = 'movexa'
+        if (localStorage.getItem('zy-board-theme') === 'dark')
+          document.documentElement.classList.add('dark')
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

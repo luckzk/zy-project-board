@@ -9,7 +9,7 @@ export function Avatar({ user, size = 24 }: { user: User; size?: number }) {
         title={user.name}
         loading="lazy"
         referrerPolicy="no-referrer"
-        className="shrink-0 rounded-full object-cover ring-2 ring-white dark:ring-[#202020]"
+        className="shrink-0 rounded-full object-cover ring-2 ring-card"
         style={{ width: size, height: size }}
         onError={(e) => {
           // Fall back to initials if the photo fails to load.
@@ -24,7 +24,7 @@ export function Avatar({ user, size = 24 }: { user: User; size?: number }) {
   return (
     <span
       title={user.name}
-      className="inline-flex shrink-0 items-center justify-center rounded-full font-medium text-white ring-2 ring-white dark:ring-[#202020]"
+      className="inline-flex shrink-0 items-center justify-center rounded-full font-medium text-white ring-2 ring-card"
       style={{ backgroundColor: user.color, width: size, height: size, fontSize: size * 0.42 }}
     >
       {user.initials}
@@ -68,7 +68,7 @@ function AvatarFallback({ user, size }: { user: User; size: number }) {
   return (
     <span
       title={user.name}
-      className="hidden items-center justify-center rounded-full font-medium text-white ring-2 ring-white dark:ring-[#202020]"
+      className="hidden items-center justify-center rounded-full font-medium text-white ring-2 ring-card"
       style={{ backgroundColor: user.color, width: size, height: size, fontSize: size * 0.42 }}
     >
       {user.initials}
@@ -90,7 +90,7 @@ export function AvatarStack({ users, max = 3, size = 24 }: { users: User[]; max?
       ))}
       {rest > 0 && (
         <span
-          className={`${overlap} inline-flex items-center justify-center rounded-full bg-[#E5E5E5] text-[10px] font-medium text-[#737373] ring-2 ring-white dark:bg-[#262626] dark:text-[#E5E5E5] dark:ring-[#202020]`}
+          className={`${overlap} inline-flex items-center justify-center rounded-full bg-skeleton-2 text-[10px] font-medium text-muted-soft ring-2 ring-card`}
           style={{ width: size, height: size }}
         >
           +{rest}

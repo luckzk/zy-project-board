@@ -46,12 +46,12 @@ function FieldSelect({
         type="button"
         aria-label={label}
         onClick={onToggle}
-        className="flex w-auto items-center justify-start gap-1.5 rounded-md border-0 bg-transparent p-0 text-sm font-medium text-[#737373] shadow-none hover:bg-[#F7F7F7] dark:text-[#D4D4D4] dark:hover:bg-[#262626]"
+        className="flex w-auto items-center justify-start gap-1.5 rounded-sm2 border-0 bg-transparent p-0 text-sm font-medium text-muted-strong shadow-none hover:bg-hover-bg"
       >
         {value ?? (
           <>
             {placeholderIcon}
-            <span className="text-[#A3A3A3] dark:text-[#737373]">{placeholder}</span>
+            <span className="text-faint">{placeholder}</span>
           </>
         )}
       </button>
@@ -232,13 +232,13 @@ export default function NewTicketDialog({
   const statusItems: MenuItemDef[] = (Object.keys(STATUS_LABELS) as TicketStatus[]).map((s) => ({
     id: s,
     label: STATUS_LABELS[s],
-    icon: <StatusIcon status={s} className="text-[#8A8A8A] dark:text-[#A3A3A3]" />,
+    icon: <StatusIcon status={s} className="text-faint-2" />,
     selected: status === s,
     onSelect: () => setStatus(s),
   }))
   const priorityItems: MenuItemDef[] = (Object.keys(PRIORITY_LABELS) as Priority[]).map((p) => ({
     id: p,
-    label: <span className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${PRIORITY_BADGE[p]}`}>{PRIORITY_LABELS[p]}</span>,
+    label: <span className={`rounded-sm2 px-2 py-0.5 text-[11px] font-medium ${PRIORITY_BADGE[p]}`}>{PRIORITY_LABELS[p]}</span>,
     selected: priority === p,
     onSelect: () => setPriority(p),
   }))
@@ -267,7 +267,7 @@ export default function NewTicketDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center overflow-clip px-4 pt-4 pb-10">
       <div
-        className={`absolute inset-0 bg-black/20 transition-opacity duration-200 ease-out ${
+        className={`absolute inset-0 bg-black/25 backdrop-blur-[10px] transition-opacity duration-200 ease-out ${
           veilVisible && !closing ? 'opacity-100' : 'opacity-0'
         }`}
         onClick={requestClose}
@@ -277,7 +277,7 @@ export default function NewTicketDialog({
           <div
             role="dialog"
             aria-label="新建票据"
-            className="max-h-[calc(100dvh-56px)] overflow-y-auto rounded-3xl bg-white p-4 outline-none dark:bg-[#171717]"
+            className="max-h-[calc(100dvh-56px)] overflow-y-auto rounded-shell bg-surface p-4 outline-none"
           >
             <form
               className="flex flex-col gap-12"
@@ -288,27 +288,27 @@ export default function NewTicketDialog({
             >
               <div className="flex flex-col gap-2.5">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-0.5 text-[13px] font-medium text-[#737373] dark:text-[#A3A3A3]">
+                  <div className="flex min-w-0 items-center gap-0.5 text-[13px] font-medium text-muted">
                     <span className="truncate">BoardUI 设计任务</span>
-                    <Icon name="chevronRight" size={15} className="shrink-0 text-[#A3A3A3]" />
+                    <Icon name="chevronRight" size={15} className="shrink-0 text-static-faint" />
                     <span className="whitespace-nowrap">新建票据</span>
                   </div>
                   <button
                     type="button"
                     onClick={requestClose}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#737373] hover:bg-[#F7F7F7] dark:hover:bg-[#262626]"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-ctl text-static-muted hover:bg-hover-bg"
                     aria-label="关闭"
                   >
                     <Icon name="close" size={18} />
                   </button>
                 </div>
                 {error && (
-                  <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+                  <div className="rounded-ctl bg-alert-bg px-3 py-2 text-sm text-alert-ink">
                     {error}
                   </div>
                 )}
                 {/* Title: auto-height textarea (original grid mirror trick). */}
-                <div className="relative grid max-h-[200px] text-base font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
+                <div className="relative grid max-h-[200px] text-base font-medium text-ink">
                   <span aria-hidden className="invisible min-h-6 whitespace-pre-wrap break-words">
                     {title || '新建票据标题'}​
                   </span>
@@ -318,12 +318,12 @@ export default function NewTicketDialog({
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="新建票据标题"
-                    className="absolute inset-0 size-full resize-none border-0 bg-transparent p-0 outline-none placeholder:text-[#A3A3A3] dark:placeholder:text-[#737373]"
+                    className="absolute inset-0 size-full resize-none border-0 bg-transparent p-0 outline-none placeholder:text-faint"
                   />
                 </div>
                 {titleError && <p className="-mt-1 text-xs text-red-600">{titleError}</p>}
                 {/* Description: same auto-height trick, max 5000 chars. */}
-                <div className="relative grid max-h-[200px] text-sm text-[#737373] dark:text-[#D4D4D4]">
+                <div className="relative grid max-h-[200px] text-sm text-muted-strong">
                   <span aria-hidden className="invisible min-h-5 whitespace-pre-wrap break-words">
                     {description || '描述'}​
                   </span>
@@ -337,7 +337,7 @@ export default function NewTicketDialog({
                     onDrop={descPaste.onDrop}
                     onDragOver={descPaste.onDragOver}
                     placeholder="描述"
-                    className="absolute inset-0 size-full resize-none border-0 bg-transparent p-0 outline-none placeholder:text-[#A3A3A3] dark:placeholder:text-[#737373]"
+                    className="absolute inset-0 size-full resize-none border-0 bg-transparent p-0 outline-none placeholder:text-faint"
                   />
                 </div>
                 <ImageUploadBar
@@ -356,12 +356,12 @@ export default function NewTicketDialog({
                     label="状态"
                     value={
                       <>
-                        <StatusIcon status={status} className="text-[#8A8A8A] dark:text-[#A3A3A3]" />
-                        <span className="text-[#737373] dark:text-[#D4D4D4]">{STATUS_LABELS[status]}</span>
+                        <StatusIcon status={status} className="text-faint-2" />
+                        <span className="text-muted-strong">{STATUS_LABELS[status]}</span>
                       </>
                     }
                     placeholder="状态"
-                    placeholderIcon={<StatusIcon status={status} className="text-[#A3A3A3]" />}
+                    placeholderIcon={<StatusIcon status={status} className="text-static-faint" />}
                     items={statusItems}
                     menuOpen={openMenu === 'status'}
                     onToggle={toggleMenu('status')}
@@ -371,13 +371,13 @@ export default function NewTicketDialog({
                     label="优先级"
                     value={
                       priority ? (
-                        <span className={`rounded-md px-[7px] py-[3px] text-[11px] font-medium ${PRIORITY_BADGE[priority]}`}>
+                        <span className={`rounded-sm2 px-[7px] py-[3px] text-[11px] font-medium ${PRIORITY_BADGE[priority]}`}>
                           {PRIORITY_LABELS[priority]}
                         </span>
                       ) : null
                     }
                     placeholder="优先级"
-                    placeholderIcon={<Icon name="flag" size={18} className="text-[#A3A3A3]" />}
+                    placeholderIcon={<Icon name="flag" size={18} className="text-static-faint" />}
                     items={priorityItems}
                     menuOpen={openMenu === 'priority'}
                     onToggle={toggleMenu('priority')}
@@ -393,14 +393,14 @@ export default function NewTicketDialog({
                               <Avatar key={u.id} user={u} size={18} />
                             ))}
                           </span>
-                          <span className="text-[#737373] dark:text-[#D4D4D4]">
+                          <span className="text-muted-strong">
                             {assignees.length === 1 ? assignees[0].name : `${assignees.length} 人`}
                           </span>
                         </>
                       ) : null
                     }
                     placeholder="负责人"
-                    placeholderIcon={<Icon name="user" size={18} className="text-[#A3A3A3]" />}
+                    placeholderIcon={<Icon name="user" size={18} className="text-static-faint" />}
                     items={assigneeItems}
                     menuOpen={openMenu === 'assignee'}
                     onToggle={toggleMenu('assignee')}
@@ -411,13 +411,13 @@ export default function NewTicketDialog({
                     value={
                       selectedProject ? (
                         <>
-                          <Icon name="folder" size={18} className="text-[#0A0A0A] opacity-30 dark:text-white" />
-                          <span className="text-[#737373] dark:text-[#D4D4D4]">{selectedProject.name}</span>
+                          <Icon name="folder" size={18} className="text-ink-pure opacity-30" />
+                          <span className="text-muted-strong">{selectedProject.name}</span>
                         </>
                       ) : null
                     }
                     placeholder="项目"
-                    placeholderIcon={<Icon name="folder" size={18} className="text-[#A3A3A3]" />}
+                    placeholderIcon={<Icon name="folder" size={18} className="text-static-faint" />}
                     items={projectItems}
                     menuOpen={openMenu === 'project'}
                     onToggle={toggleMenu('project')}
@@ -427,8 +427,8 @@ export default function NewTicketDialog({
                     label="编号前缀"
                     value={
                       <>
-                        <span className="text-[#A3A3A3] dark:text-[#737373]">编号</span>
-                        <span className="text-[#737373] dark:text-[#D4D4D4]">{prefix}</span>
+                        <span className="text-faint">编号</span>
+                        <span className="text-muted-strong">{prefix}</span>
                       </>
                     }
                     placeholder="编号"
@@ -443,7 +443,7 @@ export default function NewTicketDialog({
                     onChange={(e) => setCategory(e.target.value)}
                     placeholder="分类"
                     aria-label="分类"
-                    className="w-24 rounded-md bg-transparent px-1 py-0.5 text-sm text-[#737373] outline-none placeholder:text-[#A3A3A3] hover:bg-[#F7F7F7] focus:bg-[#F7F7F7] dark:text-[#D4D4D4] dark:placeholder:text-[#737373] dark:hover:bg-[#262626] dark:focus:bg-[#262626]"
+                    className="w-24 rounded-sm2 bg-transparent px-1 py-0.5 text-sm text-muted-strong outline-none placeholder:text-faint hover:bg-hover-bg focus:bg-hover-bg"
                   />
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -456,7 +456,7 @@ export default function NewTicketDialog({
                   >
                     <span
                       className={`relative h-5 w-9 shrink-0 rounded-full transition-colors duration-200 ${
-                        keepGoing ? 'bg-[#2476FF]' : 'bg-[#E5E5E5] dark:bg-[#2E2E2E]'
+                        keepGoing ? 'bg-accent' : 'bg-skeleton'
                       }`}
                     >
                       <span
@@ -465,20 +465,20 @@ export default function NewTicketDialog({
                         }`}
                       />
                     </span>
-                    <span className="text-[13px] font-medium text-[#A3A3A3] dark:text-[#737373]">继续创建另一张</span>
+                    <span className="text-[13px] font-medium text-faint">继续创建另一张</span>
                   </button>
                   <div className="ms-auto flex gap-2.5">
                     <button
                       type="button"
                       onClick={requestClose}
-                      className="rounded-lg border border-[#E5E5E5] bg-white px-4 py-2 text-sm text-[#262626] hover:bg-[#F7F7F7] dark:border-[#2E2E2E] dark:bg-[#171717] dark:text-[#E5E5E5] dark:hover:bg-[#262626]"
+                      className="rounded-ctl border border-line-soft bg-surface px-4 py-2 text-sm text-ink-2 hover:bg-hover-bg"
                     >
                       取消
                     </button>
                     <button
                       type="submit"
                       disabled={saving}
-                      className="rounded-lg bg-[linear-gradient(180deg,#2678FF,#1F6EFF)] px-4 py-2 text-sm font-medium text-white hover:brightness-95 disabled:opacity-50"
+                      className="rounded-btn-sm btn-primary px-4 py-2 text-sm font-medium hover:brightness-95 disabled:opacity-50"
                     >
                       {saving ? '创建中…' : '创建票据'}
                     </button>

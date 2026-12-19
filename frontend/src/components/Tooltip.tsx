@@ -40,7 +40,7 @@ export function Tooltip({ label, children }: { label: string; children: ReactNod
         createPortal(
           <span
             role="tooltip"
-            className="fixed z-[130] -translate-x-1/2 whitespace-nowrap rounded-md bg-[#171717] px-2 py-1 text-xs text-white shadow-lg dark:bg-white dark:text-black"
+            className="fixed z-[130] -translate-x-1/2 whitespace-nowrap rounded-sm2 bg-tip-bg px-2 py-1 text-xs text-tip-ink shadow-pop-2"
             style={{ top: pos.top, left: pos.left }}
           >
             {label}

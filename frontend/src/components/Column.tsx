@@ -13,10 +13,13 @@ import Icon from './Icon'
 function CardSlot({
   entering,
   leaving,
+  staggerDelay,
   children,
 }: {
   entering?: boolean
   leaving?: boolean
+  /** First-paint / page-switch stagger (round 15); capped by caller. */
+  staggerDelay?: number
   children: React.ReactNode
 }) {
   const [started, setStarted] = useState(!entering)
@@ -27,7 +30,8 @@ function CardSlot({
   }, [entering])
   return (
     <div
-      className={`card-slot ${leaving ? 'card-slot-leaving' : ''} ${entering && !started ? 'card-slot-entering' : ''}`}
+      className={`card-slot ${leaving ? 'card-slot-leaving' : ''} ${entering && !started ? 'card-slot-entering' : ''} ${staggerDelay != null && !leaving ? 'stagger-in' : ''}`}
+      style={staggerDelay != null && !leaving ? { animationDelay: `${staggerDelay}ms` } : undefined}
     >
       <div className="card-slot-inner">{children}</div>
     </div>
@@ -40,23 +44,23 @@ function EmptyColumnIllustration() {
   return (
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center" role="status">
       <div className="relative h-[146px] w-[170px]">
-        <div className="absolute top-[18px] left-[15px] h-[103px] w-[140px] rounded-[20px] bg-[#F2F2F2CC] dark:bg-[#202020CC]" />
+        <div className="absolute top-[18px] left-[15px] h-[103px] w-[140px] rounded-panel bg-empty-bg" />
         <svg className="absolute top-[41px] left-[64px] h-[35px] w-[42px] overflow-visible" viewBox="0 0 42 35">
           <g className="empty-anim-card" style={{ animationDelay: '0.72s' }}>
-            <rect x="6" y="18" width="30" height="17" rx="3.5" className="fill-[#EDEDED] dark:fill-[#2A2A2A]" />
+            <rect x="6" y="18" width="30" height="17" rx="3.5" className="fill-fill-1" />
           </g>
           <g className="empty-anim-card" style={{ animationDelay: '0.57s' }}>
-            <rect x="3" y="12" width="36" height="19" rx="4" className="fill-[#E5E5E5] dark:fill-[#262626]" />
+            <rect x="3" y="12" width="36" height="19" rx="4" className="fill-fill-2" />
           </g>
           <g className="empty-anim-front">
-            <rect width="42" height="27" rx="5" className="fill-[#D9D9D9] dark:fill-[#2E2E2E]" />
-            <rect x="3" y="10" width="14" height="3" rx="1.5" opacity="0.4" className="empty-anim-line fill-white dark:fill-[#3D3D3D]" style={{ animationDelay: '0.32s', ['--empty-line-w' as string]: '14px' }} />
-            <rect x="35" y="3" width="4" height="4" rx="2" opacity="0.4" className="fill-white dark:fill-[#3D3D3D]" />
-            <rect x="3" y="15" width="31" height="3" rx="1.5" opacity="0.4" className="empty-anim-line fill-white dark:fill-[#3D3D3D]" style={{ animationDelay: '0.42s', ['--empty-line-w' as string]: '31px' }} />
-            <rect x="3" y="20" width="31" height="3" rx="1.5" opacity="0.4" className="empty-anim-line fill-white dark:fill-[#3D3D3D]" style={{ animationDelay: '0.52s', ['--empty-line-w' as string]: '31px' }} />
+            <rect width="42" height="27" rx="5" className="fill-fill-3" />
+            <rect x="3" y="10" width="14" height="3" rx="1.5" opacity="0.4" className="empty-anim-line fill-fill-4" style={{ animationDelay: '0.32s', ['--empty-line-w' as string]: '14px' }} />
+            <rect x="35" y="3" width="4" height="4" rx="2" opacity="0.4" className="fill-fill-4" />
+            <rect x="3" y="15" width="31" height="3" rx="1.5" opacity="0.4" className="empty-anim-line fill-fill-4" style={{ animationDelay: '0.42s', ['--empty-line-w' as string]: '31px' }} />
+            <rect x="3" y="20" width="31" height="3" rx="1.5" opacity="0.4" className="empty-anim-line fill-fill-4" style={{ animationDelay: '0.52s', ['--empty-line-w' as string]: '31px' }} />
           </g>
         </svg>
-        <div className="absolute top-[87px] left-0 w-full text-center text-[13px] font-medium text-[#A3A3A3] dark:text-[#737373]">
+        <div className="absolute top-[87px] left-0 w-full text-center text-[13px] font-medium text-faint">
           No issues here
         </div>
       </div>
@@ -66,6 +70,7 @@ function EmptyColumnIllustration() {
 
 export default function Column({
   column,
+  columnIndex = 0,
   users,
   projects,
   onCardClick,
@@ -75,6 +80,7 @@ export default function Column({
   enteringIds = new Set<number>(),
 }: {
   column: BoardColumn
+  columnIndex?: number
   users: User[]
   projects: Project[]
   onCardClick: (ticket: Ticket) => void
@@ -107,17 +113,18 @@ export default function Column({
 
   return (
     <section
-      className={`flex h-full flex-col rounded-[20px] bg-[#F7F7F7] pt-3 transition-[box-shadow,background-color] duration-150 ease-out dark:bg-[#171717] ${
+      style={{ animationDelay: `${columnIndex * 45}ms` }}
+      className={`stagger-in flex h-full flex-col rounded-panel bg-panel pt-3 transition-[box-shadow,background-color] duration-150 ease-out ${
         wideFill ? 'min-w-[273px] flex-1' : 'w-[273px] shrink-0'
       } ${
         isOver
-          ? 'bg-[#ECECEC] ring-2 ring-[#D9D9D9] ring-inset dark:bg-[#1F1F1F] dark:ring-[#2E2E2E]'
+          ? 'bg-over-bg ring-2 ring-over-ring ring-inset'
           : ''
       }`}
     >
       <header className="flex items-center gap-1 px-3 pb-2">
-        <h2 className="text-[15px] font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">{column.label}</h2>
-        <span className="text-[13px] text-[#737373] dark:text-[#A3A3A3]">
+        <h2 className="text-[15px] font-semibold text-ink">{column.label}</h2>
+        <span className="text-[13px] text-muted">
           {column.count}/{column.total}
         </span>
         <span className="flex-1" />
@@ -125,13 +132,13 @@ export default function Column({
         <button
           type="button"
           aria-label={`${column.label} 选项`}
-          className="flex h-6 w-6 items-center justify-center rounded-md text-[#737373] hover:bg-[#EBEBEB] hover:text-[#0A0A0A] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#F5F5F5]"
+          className="flex h-6 w-6 items-center justify-center rounded-sm2 text-muted hover:bg-chip hover:text-ink"
         >
           <Icon name="dots" size={16} />
         </button>
         <button
           onClick={() => onAddTicket(column.status)}
-          className="flex h-6 w-6 items-center justify-center rounded-md text-[#737373] hover:bg-[#EBEBEB] hover:text-[#0A0A0A] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#F5F5F5]"
+          className="flex h-6 w-6 items-center justify-center rounded-sm2 text-muted hover:bg-chip hover:text-ink"
           aria-label={`在${column.label}添加票据`}
         >
           <Icon name="plus" size={16} />
@@ -150,8 +157,12 @@ export default function Column({
             items={[...column.tickets, ...exitingTickets].map((t) => t.id)}
             strategy={verticalListSortingStrategy}
           >
-            {column.tickets.map((ticket) => (
-              <CardSlot key={ticket.id} entering={enteringIds.has(ticket.id)}>
+            {column.tickets.map((ticket, i) => (
+              <CardSlot
+                key={ticket.id}
+                entering={enteringIds.has(ticket.id)}
+                staggerDelay={Math.min(120 + columnIndex * 45 + i * 35, 340)}
+              >
                 <TicketCard ticket={ticket} users={users} projects={projects} onClick={onCardClick} />
               </CardSlot>
             ))}
@@ -172,7 +183,7 @@ export default function Column({
             onScroll); it starts at 0. */}
         <div
           ref={fadeRef}
-          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-gradient-to-b from-[#F7F7F7] to-transparent dark:from-[#171717]"
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-gradient-to-b from-panel to-transparent"
           style={{ opacity: 0 }}
         />
       </div>

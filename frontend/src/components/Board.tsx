@@ -183,9 +183,10 @@ export default function Board({
       onDragCancel={handleDragCancel}
     >
       <div className="flex h-full items-stretch gap-2 overflow-x-auto pb-2">
-        {columns.map((column) => (
+        {columns.map((column, columnIndex) => (
           <Column
             key={column.status}
+            columnIndex={columnIndex}
             column={column}
             users={users}
             projects={projects}
@@ -203,7 +204,7 @@ export default function Board({
           // blurs it 12px in dark mode, but backdrop-filter on the
           // dragged card re-composites on every pointer move, so the
           // blur is dropped for a solid dark surface instead.)
-          <div className="w-[261px] cursor-grabbing dark:[&>article]:bg-[#202020]">
+          <div className="w-[261px] cursor-grabbing">
             <TicketCard ticket={activeTicket} users={users} projects={projects} onClick={() => {}} />
           </div>
         ) : null}

@@ -6,10 +6,10 @@ import { PRIORITY_LABELS, type Priority, type Project, type Ticket, type User } 
 import { AvatarStack } from './Avatar'
 
 export const PRIORITY_BADGE: Record<Priority, string> = {
-  low: 'bg-[#BEDBFF] text-[#193CB8] dark:bg-[#BEDBFF]/15 dark:text-[#9CC3FF]',
-  medium: 'bg-[#FFF085] text-[#894B00] dark:bg-[#FFF085]/15 dark:text-[#FFD666]',
-  high: 'bg-[#FFD6A7] text-[#B75729] dark:bg-[#FFD6A7]/15 dark:text-[#FFB877]',
-  urgent: 'bg-[#FFCCD3] text-[#A50036] dark:bg-[#FFCCD3]/15 dark:text-[#FF9EB0]',
+  low: 'bg-prio-low-bg text-prio-low-ink',
+  medium: 'bg-prio-med-bg text-prio-med-ink',
+  high: 'bg-prio-high-bg text-prio-high-ink',
+  urgent: 'bg-prio-urgent-bg text-prio-urgent-ink',
 }
 
 /** Memoized: during a drag, App's columns state changes on every
@@ -37,8 +37,8 @@ export default memo(function TicketCard({
   const style = {
     transform: CSS.Transform.toString(transform),
     transition: transition
-      ? `${transition}, box-shadow 200ms ease-out, opacity 200ms ease-out`
-      : 'box-shadow 200ms ease-out, opacity 200ms ease-out',
+      ? `${transition}, opacity 200ms ease-out`
+      : 'opacity 200ms ease-out',
   }
   const assignees = ticket.assignee_ids
     .map((id) => users.find((u) => u.id === id))
@@ -60,16 +60,24 @@ export default memo(function TicketCard({
           onClick(ticket)
         }
       }}
-      className={`cursor-grab touch-none rounded-xl border border-[#E7EAEC] bg-white p-3.5 shadow-[0_1px_2px_rgba(10,10,10,0.04)] hover:shadow-md active:cursor-grabbing dark:border-[#2E2E2E] dark:bg-[#202020] ${
+      className={`cursor-grab touch-none active:cursor-grabbing ${
         // Original: the dragged card's slot stays at opacity-20.
         isDragging ? 'opacity-20' : ''
       }`}
     >
+      {/* Card face on an inner layer so the hover lift (transform) never
+          fights the sortable transform on the article; disabled while
+          dragging so the slot does not float. */}
+      <div
+        className={`rounded-card border border-line-card-2 bg-card p-3.5 shadow-card transition-[transform,box-shadow] duration-150 ease-out ${
+          isDragging ? '' : 'hover:-translate-y-[2px] hover:shadow-card-hover'
+        }`}
+      >
       {/* Row 1: code › category ......... overlapping avatars */}
       <div className="flex items-start justify-between gap-2">
-        <span className="min-w-0 truncate text-[13px] text-[#737373] dark:text-[#A3A3A3]">
+        <span className="min-w-0 truncate text-[13px] text-muted">
           {ticket.code}
-          {ticket.category ? <span className="mx-1 text-[#D9D9D9] dark:text-[#2E2E2E]">›</span> : null}
+          {ticket.category ? <span className="mx-1 text-faint-3">›</span> : null}
           {ticket.category ? <span>{ticket.category}</span> : null}
         </span>
         <span className="shrink-0">
@@ -79,22 +87,23 @@ export default memo(function TicketCard({
       {/* Row 2: priority + project badges */}
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
         <span
-          className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${PRIORITY_BADGE[ticket.priority]}`}
+          className={`rounded-sm2 px-2 py-0.5 text-[11px] font-medium ${PRIORITY_BADGE[ticket.priority]}`}
         >
           {PRIORITY_LABELS[ticket.priority]}
         </span>
         {project && (
-          <span className="rounded-md border border-[#D9D9D9] bg-white px-2 py-0.5 text-[11px] font-medium text-[#737373] dark:border-[#2E2E2E] dark:bg-[#202020] dark:text-[#A3A3A3]">
+          <span className="rounded-sm2 border border-line-strong-2 bg-card px-2 py-0.5 text-[11px] font-medium text-muted">
             {project.name}
           </span>
         )}
       </div>
       {/* Title */}
-      <h3 className="mt-2 text-[15px] font-semibold leading-snug text-[#0A0A0A] dark:text-[#F5F5F5]">
+      <h3 className="mt-2 text-[15px] font-semibold leading-snug text-ink">
         {ticket.title}
       </h3>
       {/* Bottom row: date alone */}
-      <div className="mt-2.5 text-xs text-[#737373] dark:text-[#A3A3A3]">{dateLabel}</div>
+      <div className="mt-2.5 text-xs text-muted">{dateLabel}</div>
+      </div>
     </article>
   )
 })

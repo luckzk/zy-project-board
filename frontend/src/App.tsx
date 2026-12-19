@@ -41,6 +41,19 @@ function loadTheme(): boolean {
   }
 }
 
+/** Visual theme (round 15): 'boardui' is the original look and the
+ * default; 'movexa' is the warm reskin. Orthogonal to light/dark —
+ * each theme has its own light and dark token set in index.css. */
+export type ThemeName = 'boardui' | 'movexa'
+
+function loadThemeName(): ThemeName {
+  try {
+    return localStorage.getItem('zy-board-theme-name') === 'movexa' ? 'movexa' : 'boardui'
+  } catch {
+    return 'boardui'
+  }
+}
+
 function loadStored(key: string, fallback: string): string {
   try {
     return localStorage.getItem(key) ?? fallback
@@ -64,6 +77,7 @@ export default function App() {
   const [moveError, setMoveError] = useState<string | null>(null)
 
   const [dark, setDark] = useState<boolean>(loadTheme)
+  const [themeName, setThemeName] = useState<ThemeName>(loadThemeName)
   const [collapsed, setCollapsed] = useState(false)
   const [mobileSidebar, setMobileSidebar] = useState(false)
   const mobileOverlay = useMountTransition(mobileSidebar, 325)
@@ -137,6 +151,8 @@ export default function App() {
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key === 'zy-board-theme') setDark(e.newValue === 'dark')
+      if (e.key === 'zy-board-theme-name')
+        setThemeName(e.newValue === 'movexa' ? 'movexa' : 'boardui')
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
@@ -332,6 +348,15 @@ export default function App() {
   const [boardDirty, setBoardDirty] = useState(false)
 
   useEffect(() => {
+    document.documentElement.dataset.theme = themeName
+    try {
+      localStorage.setItem('zy-board-theme-name', themeName)
+    } catch {
+      // storage unavailable; theme still applies for this session
+    }
+  }, [themeName])
+
+  useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
     try {
       localStorage.setItem('zy-board-theme', dark ? 'dark' : 'light')
@@ -360,18 +385,41 @@ export default function App() {
     setSelectedTicketId(null)
   }, [])
 
-  const handleNavigate = useCallback((id: string) => {
-    setMobileSidebar(false)
-    if (id === 'board') {
-      setActiveView('board')
+  // Page switch (round 15): the old page fades/slides out over 140ms,
+  // then the view swaps and the new page's blocks stagger in (see
+  // .stagger-in in index.css). Reduced motion swaps instantly.
+  const [viewLeaving, setViewLeaving] = useState(false)
+  const viewTimerRef = useRef<number | null>(null)
+  const switchView = useCallback(
+    (next: 'board' | 'projects') => {
       setSettingsOpen(false)
-    } else if (id === 'projects') {
-      setActiveView('projects')
-      setSettingsOpen(false)
-    } else if (id === 'settings') setSettingsOpen(true)
-    // Other nav items are not in v1 scope; the sidebar shows an inline
-    // notice for those itself.
-  }, [])
+      if (next === activeView || viewTimerRef.current != null) return
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (reduced) {
+        setActiveView(next)
+        return
+      }
+      setViewLeaving(true)
+      viewTimerRef.current = window.setTimeout(() => {
+        viewTimerRef.current = null
+        setActiveView(next)
+        setViewLeaving(false)
+      }, 140)
+    },
+    [activeView],
+  )
+
+  const handleNavigate = useCallback(
+    (id: string) => {
+      setMobileSidebar(false)
+      if (id === 'board') switchView('board')
+      else if (id === 'projects') switchView('projects')
+      else if (id === 'settings') setSettingsOpen(true)
+      // Other nav items are not in v1 scope; the sidebar shows an inline
+      // notice for those itself.
+    },
+    [switchView],
+  )
 
   const openNewTicket = useCallback((status?: TicketStatus) => {
     setNewDialogStatus(status ?? null)
@@ -502,23 +550,23 @@ export default function App() {
   const handleAddTicket = useCallback((s: TicketStatus) => openNewTicket(s), [openNewTicket])
 
   const iconBtn =
-    'relative flex h-9 w-9 items-center justify-center rounded-[10px] border border-[#EBEBEB] bg-white text-base leading-none text-[#737373] shadow-xs hover:border-[#D9D9D9] hover:bg-[#F7F7F7] hover:text-[#0A0A0A] dark:border-[#2E2E2E] dark:bg-[#202020] dark:text-[#A3A3A3] dark:hover:border-[#3D3D3D] dark:hover:bg-[#262626] dark:hover:text-[#F5F5F5]'
+    'relative flex h-9 w-9 items-center justify-center rounded-nav border border-line bg-card text-base leading-none text-muted shadow-ctl hover:border-line-strong hover:bg-hover-bg hover:text-ink'
   const menuItem = (active: boolean) =>
-    `flex w-full items-center gap-2 rounded-[10px] px-2 py-1.5 text-left text-[13px] ${
+    `flex w-full items-center gap-2 rounded-nav px-2 py-1.5 text-left text-[13px] ${
       active
-        ? 'font-medium text-[#171717] dark:text-white'
-        : 'text-[#262626] hover:bg-[#F7F7F7] dark:text-[#E5E5E5] dark:hover:bg-[#262626]'
+        ? 'font-medium text-ink-check'
+        : 'text-ink-2 hover:bg-hover-bg'
     }`
   // Blue dot on a trigger whose state is not the default (original
   // menu-module): outside the button's top-right corner, ring in the
   // page background colour so it reads as a corner badge.
   const triggerDot = (
-    <span className="absolute -end-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#2476FF] ring-2 ring-white dark:ring-[#121212]" />
+    <span className="absolute -end-0.5 -top-0.5 h-2 w-2 rounded-full bg-accent ring-2 ring-canvas" />
   )
 
   if (!authChecked) {
     return (
-      <div className="flex h-full items-center justify-center bg-white text-sm text-[#737373] dark:bg-[#121212] dark:text-[#A3A3A3]">
+      <div className="flex h-full items-center justify-center bg-canvas text-sm text-muted">
         正在加载…
       </div>
     )
@@ -537,12 +585,14 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-full bg-white text-[#0A0A0A] dark:bg-[#121212] dark:text-[#F5F5F5]">
+    <div className="flex h-full bg-canvas text-ink">
       <Sidebar
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((v) => !v)}
         dark={dark}
         onToggleDark={toggleDark}
+        themeName={themeName}
+        onThemeName={setThemeName}
         mobileOpen={mobileSidebar}
         onNavigate={handleNavigate}
         currentUser={authUser}
@@ -559,18 +609,18 @@ export default function App() {
             type="button"
             aria-label="关闭菜单"
             onClick={() => setMobileSidebar(false)}
-            className={`mobile-nav-overlay absolute inset-0 z-50 rounded-[inherit] bg-black/10 dark:bg-white/5 md:hidden ${
+            className={`mobile-nav-overlay absolute inset-0 z-50 rounded-[inherit] bg-veil-mobile md:hidden ${
               mobileOverlay.visible ? 'opacity-100' : 'opacity-0'
             }`}
           />
         )}
         {/* Header */}
-        <header className="border-b border-[#EBEBEB] bg-white px-4 pb-3 pt-4 dark:border-[#262626] dark:bg-[#121212] sm:px-6">
+        <header className="border-b border-line-header bg-canvas px-4 pb-3 pt-4 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 onClick={() => setMobileSidebar(true)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#737373] hover:bg-[#F7F7F7] dark:hover:bg-[#262626] md:hidden"
+                className="flex h-9 w-9 items-center justify-center rounded-ctl text-static-muted hover:bg-hover-bg md:hidden"
                 aria-label="打开菜单"
               >
                 <Icon name="menu" size={20} />
@@ -578,22 +628,22 @@ export default function App() {
               <div className="min-w-0">
                 {activeView === 'projects' ? (
                   <>
-                    <nav className="text-xs text-[#737373] dark:text-[#A3A3A3]">
+                    <nav className="text-xs text-muted">
                       Board 团队
                     </nav>
-                    <h1 className="mt-1 text-2xl font-bold leading-tight text-[#0A0A0A] dark:text-[#F5F5F5]">
+                    <h1 className="mt-1 text-2xl font-bold leading-tight text-ink">
                       项目
                     </h1>
                   </>
                 ) : (
                   <>
-                    <nav className="text-xs text-[#737373] dark:text-[#A3A3A3]">
+                    <nav className="text-xs text-muted">
                       Board 团队 <span className="mx-1">›</span>
-                      <span className="text-[#737373] dark:text-[#A3A3A3]">梅尔特坎</span>
+                      <span className="text-muted">梅尔特坎</span>
                       <span className="mx-1">›</span>
-                      <span className="font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">项目看板</span>
+                      <span className="font-medium text-ink">项目看板</span>
                     </nav>
-                    <h1 className="mt-1 text-2xl font-bold leading-tight text-[#0A0A0A] dark:text-[#F5F5F5]">
+                    <h1 className="mt-1 text-2xl font-bold leading-tight text-ink">
                       BoardUI 设计任务
                     </h1>
                   </>
@@ -611,7 +661,7 @@ export default function App() {
                 >
                   <Icon name="bell" size={20} />
                   {notifUnread > 0 && (
-                    <span className="pointer-events-none absolute start-[18px] top-0.5 flex size-4 items-center justify-center rounded-full border-[1.5px] border-white bg-red-600 group-hover:border-0 dark:border-[#202020]">
+                    <span className="pointer-events-none absolute start-[18px] top-0.5 flex size-4 items-center justify-center rounded-full border-[1.5px] border-card bg-red-600 group-hover:border-0">
                       <span className="w-4 text-center text-[10px] font-bold leading-4 text-white">
                         {notifUnread}
                       </span>
@@ -666,7 +716,7 @@ export default function App() {
                 </Tooltip>
                 <button
                   onClick={() => openNewTicket()}
-                  className="flex h-9 items-center rounded-[10px] bg-[linear-gradient(180deg,#2678FF,#1F6EFF)] px-4 text-sm font-medium text-white shadow-sm hover:brightness-95"
+                  className="flex h-9 items-center rounded-btn btn-primary px-4 text-sm font-medium shadow-btn hover:brightness-95"
                 >
                   + 新票
                 </button>
@@ -716,7 +766,7 @@ export default function App() {
                       className={menuItem(sort === v)}
                     >
                       <span className="flex-1">{label}</span>
-                      {sort === v && <Icon name="check" size={16} className="shrink-0 text-[#171717] dark:text-white" />}
+                      {sort === v && <Icon name="check" size={16} className="shrink-0 text-ink-check" />}
                     </button>
                   ))}
                 </div>
@@ -729,7 +779,7 @@ export default function App() {
                 onClose={closePopover}
               >
                 <div className="p-1">
-                  <span className="block px-2 pb-1 pt-1 text-xs font-medium text-[#737373] dark:text-[#A3A3A3]">优先级</span>
+                  <span className="block px-2 pb-1 pt-1 text-xs font-medium text-muted">优先级</span>
                   {(['all', 'low', 'medium', 'high', 'urgent'] as const).map((v) => (
                     <button
                       key={v}
@@ -740,10 +790,10 @@ export default function App() {
                       className={menuItem(priorityFilter === v)}
                     >
                       <span className="flex-1">{v === 'all' ? '全部' : PRIORITY_LABELS[v]}</span>
-                      {priorityFilter === v && <Icon name="check" size={16} className="shrink-0 text-[#171717] dark:text-white" />}
+                      {priorityFilter === v && <Icon name="check" size={16} className="shrink-0 text-ink-check" />}
                     </button>
                   ))}
-                  <span className="block px-2 pb-1 pt-2 text-xs font-medium text-[#737373] dark:text-[#A3A3A3]">
+                  <span className="block px-2 pb-1 pt-2 text-xs font-medium text-muted">
                     项目
                   </span>
                   {[{ id: 'all', name: '全部' }, ...projects].map((p) => (
@@ -756,7 +806,7 @@ export default function App() {
                       className={menuItem(projectFilter === p.id)}
                     >
                       <span className="flex-1">{p.name}</span>
-                      {projectFilter === p.id && <Icon name="check" size={16} className="shrink-0 text-[#171717] dark:text-white" />}
+                      {projectFilter === p.id && <Icon name="check" size={16} className="shrink-0 text-ink-check" />}
                     </button>
                   ))}
                   {(priorityFilter !== 'all' || projectFilter !== 'all') && (
@@ -766,7 +816,7 @@ export default function App() {
                         setProjectFilter('all')
                         closePopover()
                       }}
-                      className="flex w-full items-center gap-2 rounded-[10px] px-2 py-1.5 text-left text-[13px] text-[#262626] hover:bg-[#F7F7F7] dark:text-[#E5E5E5] dark:hover:bg-[#262626]"
+                      className="flex w-full items-center gap-2 rounded-nav px-2 py-1.5 text-left text-[13px] text-ink-2 hover:bg-hover-bg"
                     >
                       清除筛选
                     </button>
@@ -794,12 +844,13 @@ export default function App() {
             wideFill ? 'w-full' : 'mx-auto w-full max-w-[1600px]'
           }`}
         >
+          <div className={`h-full ${viewLeaving ? 'page-leaving' : 'page-enter'}`}>
           {deepLinkError && (
-            <div className="mb-3 flex items-center justify-between rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+            <div className="mb-3 flex items-center justify-between rounded-ctl bg-alert-bg px-3 py-2 text-sm text-alert-ink">
               <span>{deepLinkError}</span>
               <button
                 onClick={() => setDeepLinkError(null)}
-                className="flex h-6 w-6 items-center justify-center rounded-md hover:bg-red-100 dark:hover:bg-red-900"
+                className="flex h-6 w-6 items-center justify-center rounded-sm2 hover:bg-alert-hover"
                 aria-label="关闭提示"
               >
                 <Icon name="close" size={14} />
@@ -815,11 +866,11 @@ export default function App() {
           ) : (
             <>
           {moveError && (
-                <div className="mb-3 flex items-center justify-between rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+                <div className="mb-3 flex items-center justify-between rounded-ctl bg-alert-bg px-3 py-2 text-sm text-alert-ink">
                   <span>{moveError}</span>
                   <button
                     onClick={() => setMoveError(null)}
-                    className="flex h-6 w-6 items-center justify-center rounded-md hover:bg-red-100 dark:hover:bg-red-900"
+                    className="flex h-6 w-6 items-center justify-center rounded-sm2 hover:bg-alert-hover"
                     aria-label="关闭提示"
                   >
                     <Icon name="close" size={14} />
@@ -831,43 +882,43 @@ export default function App() {
                   {[0, 1, 2, 3, 4].map((c) => (
                     <div
                       key={c}
-                      className="w-[273px] shrink-0 rounded-[20px] bg-[#F7F7F7] p-2 dark:bg-[#171717]"
+                      className="w-[273px] shrink-0 rounded-panel bg-panel p-2"
                     >
-                      <div className="mb-2 h-5 w-20 animate-pulse rounded bg-[#E5E5E5] dark:bg-[#262626]" />
+                      <div className="mb-2 h-5 w-20 animate-pulse rounded bg-skeleton-2" />
                       {[0, 1, 2].map((i) => (
                         <div
                           key={i}
-                          className="mb-2 rounded-xl border border-[#E7EAEC] bg-white p-3 dark:border-[#262626] dark:bg-[#202020]"
+                          className="mb-2 rounded-card border border-line-card bg-card p-3"
                         >
-                          <div className="h-4 w-3/4 animate-pulse rounded bg-[#EFEFEF] dark:bg-[#262626]" />
-                          <div className="mt-2 h-3 w-full animate-pulse rounded bg-[#EFEFEF] dark:bg-[#262626]" />
-                          <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-[#EFEFEF] dark:bg-[#262626]" />
+                          <div className="h-4 w-3/4 animate-pulse rounded bg-field" />
+                          <div className="mt-2 h-3 w-full animate-pulse rounded bg-field" />
+                          <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-field" />
                         </div>
                       ))}
                     </div>
                   ))}
                 </div>
               ) : error ? (
-                <div className="mx-auto mt-16 max-w-md rounded-2xl border border-red-200 bg-white p-6 text-center dark:border-red-900 dark:bg-[#171717]">
-                  <h2 className="text-base font-semibold text-red-700 dark:text-red-300">看板加载失败</h2>
-                  <p className="mt-2 text-sm text-[#737373] dark:text-[#A3A3A3]">
+                <div className="mx-auto mt-16 max-w-md rounded-block border border-alert-line bg-surface p-6 text-center">
+                  <h2 className="text-base font-semibold text-alert-ink">看板加载失败</h2>
+                  <p className="mt-2 text-sm text-muted">
                     {error}
                     <br />
                     请确认后端已启动（默认 http://localhost:8001），然后重试。
                   </p>
                   <button
                     onClick={() => void loadAll()}
-                    className="mt-4 rounded-[10px] bg-[linear-gradient(180deg,#2678FF,#1F6EFF)] px-4 py-2 text-sm font-medium text-white hover:brightness-95"
+                    className="mt-4 rounded-btn btn-primary px-4 py-2 text-sm font-medium hover:brightness-95"
                   >
                     重新加载
                   </button>
                 </div>
               ) : visibleColumns.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-                  <p className="text-sm text-[#737373] dark:text-[#A3A3A3]">没有符合筛选条件的票据</p>
+                  <p className="text-sm text-muted">没有符合筛选条件的票据</p>
                   <button
                     onClick={() => openNewTicket()}
-                    className="rounded-[10px] bg-[linear-gradient(180deg,#2678FF,#1F6EFF)] px-4 py-2 text-sm font-medium text-white hover:brightness-95"
+                    className="rounded-btn btn-primary px-4 py-2 text-sm font-medium hover:brightness-95"
                   >
                     + 新建第一张票
                   </button>
@@ -886,6 +937,7 @@ export default function App() {
               )}
             </>
           )}
+          </div>
         </main>
       </div>
 
